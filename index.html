@@ -1141,13 +1141,28 @@ footer {
 
 /* Popover do seletor de período */
 .pp-display {
-  background: transparent;
-  border: none;
+  background: rgba(201, 169, 80, 0.04);
+  border: 1px solid rgba(201, 169, 80, 0.18);
   cursor: pointer;
   border-radius: 2px;
-  transition: background 180ms;
+  transition: all 200ms ease;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.15);
 }
-.pp-display:hover { background: var(--gold-faint); }
+.pp-display:hover {
+  background: var(--gold-faint);
+  border-color: rgba(201, 169, 80, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.pp-chevron {
+  color: var(--gold);
+  opacity: 0.7;
+  margin-left: 4px;
+  transition: transform 200ms ease, opacity 200ms ease;
+  flex-shrink: 0;
+}
+.pp-display:hover .pp-chevron { opacity: 1; }
+.pp-display.open .pp-chevron { transform: rotate(180deg); opacity: 1; }
+.period-picker:has(.period-popover.show) .pp-chevron { transform: rotate(180deg); opacity: 1; }
 
 .period-picker { position: relative; }
 .period-popover {
@@ -1446,6 +1461,151 @@ footer {
   .active-file { grid-template-columns: 1fr; gap: 20px; }
   .active-file .actions { flex-direction: row; }
 }
+
+/* =========================================================================
+   CONCILIAÇÃO FINANCEIRA
+========================================================================= */
+.conc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, rgba(201,169,80,0.08), rgba(74,92,42,0.04));
+  border: 1px solid rgba(201,169,80,0.25);
+  border-radius: 3px;
+  margin-bottom: 24px;
+}
+.conc-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+.conc-sub {
+  color: var(--text);
+  font-size: 13px;
+  max-width: 540px;
+  opacity: 0.85;
+}
+.conc-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.conc-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.conc-chip.ok {
+  background: rgba(201,169,80,0.12);
+  border: 1px solid rgba(201,169,80,0.3);
+  color: var(--gold);
+}
+.conc-chip.miss {
+  background: rgba(255,180,90,0.08);
+  border: 1px solid rgba(255,180,90,0.25);
+  color: #d4a55a;
+}
+
+.conc-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.conc-card {
+  padding: 22px 24px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  position: relative;
+  overflow: hidden;
+}
+.conc-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.conc-card.ok::before { background: linear-gradient(90deg, var(--gold), #d4b870); }
+.conc-card.warn::before { background: linear-gradient(90deg, #d4a55a, #e6b75e); }
+.conc-card.crit::before { background: linear-gradient(90deg, #c97b4a, #d99565); }
+.conc-card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.conc-card-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+.conc-card.ok .conc-card-val { color: var(--gold); }
+.conc-card.warn .conc-card-val { color: #d4a55a; }
+.conc-card.crit .conc-card-val { color: #c97b4a; }
+.conc-card-sub {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.conc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.conc-table th {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(0,0,0,0.15);
+}
+.conc-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text);
+}
+.conc-table td.num, .conc-table th.num {
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+}
+.conc-table td.text { font-size: 13px; }
+.conc-table tbody tr:hover { background: rgba(201,169,80,0.04); }
+.conc-foot {
+  padding: 12px 20px 18px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.1);
+}
+
+@media (max-width: 900px) {
+  .conc-summary { grid-template-columns: 1fr; }
+  .conc-header { flex-direction: column; }
+  .conc-sources { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+}
 </style>
 </head>
 <body>
@@ -1496,6 +1656,7 @@ footer {
       <button class="pp-display" id="pp-display" type="button" title="Selecionar mês e ano">
         <span class="pp-dot"></span>
         <span class="pp-text" id="pp-text">Maio 2026</span>
+        <svg class="pp-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 1 5 5 9 1"/></svg>
       </button>
       <button class="pp-arrow" id="pp-next" title="Próximo mês">›</button>
       <div class="period-popover" id="period-popover">
@@ -1532,12 +1693,13 @@ footer {
       <span class="sync-text" id="sync-text">Conectando…</span>
     </div>
     <button class="btn-hub-back" id="btn-hub-back">← Trocar</button>
-    <span class="version-tag">v1.2 · Kigi · offline</span>
+    <span class="version-tag">v1.3 · Kigi + Stone + Sicoob · offline</span>
   </div>
 </header>
 
 <nav class="topnav" id="topnav">
   <button data-view="resumo" class="active">Resumo</button>
+  <button data-view="conciliacao" id="nav-conciliacao" style="display:none;">Conciliação <span class="badge crit" id="conc-badge" style="display:none;">0</span></button>
   <button data-view="rankings">Rankings & Mix</button>
   <button data-view="anomalias">Anomalias <span class="badge" id="anom-badge" style="display:none;">0</span></button>
   <button data-view="validacao">Validação <span class="badge warn" id="val-badge" style="display:none;">!</span></button>
@@ -1558,7 +1720,7 @@ footer {
         <span class="label">Importar arquivo do sistema</span>
         <span class="meta gold-badge">.XLSX</span>
       </div>
-      <label class="dropzone" id="dropzone">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0">
         <div class="dropzone-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1566,12 +1728,13 @@ footer {
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <h3>Arraste o arquivo aqui</h3>
-        <p>ou clique para selecionar</p>
-        <span class="browse">Escolher arquivo</span>
-        <input type="file" id="file-input" accept=".xlsx,.xls">
-        <div class="dropzone-hint">Vendas e Pagamentos · exportado do Kigi</div>
-      </label>
+        <h3>Arraste os arquivos aqui</h3>
+        <p>ou clique para selecionar (pode subir Kigi, Stone e Sicoob juntos)</p>
+        <span class="browse">Escolher arquivos</span>
+        <input type="file" id="file-input" accept=".xlsx,.xls" multiple>
+        <div class="dropzone-hint">Kigi (vendas) · Stone (cartão) · Sicoob (PIX)</div>
+      </div>
+      <div id="upload-status" style="margin-top:18px;"></div>
       <div id="upload-alerts" style="margin-top:24px;"></div>
     </div>
   </section>
@@ -1686,6 +1849,11 @@ footer {
         </div>
         <div class="preview-footer" id="preview-footer"></div>
       </div>
+    </div>
+
+    <!-- VIEW: CONCILIAÇÃO -->
+    <div class="view" data-view="conciliacao">
+      <div id="conciliacao-content"></div>
     </div>
 
     <!-- VIEW: RANKINGS & MIX -->
@@ -2140,25 +2308,31 @@ function openPopover() {
   popoverYear = PERIOD.year;
   renderPopover();
   popover.classList.add('show');
+  document.getElementById('pp-display').classList.add('open');
 }
 function closePopover() {
   popover.classList.remove('show');
+  document.getElementById('pp-display').classList.remove('open');
 }
 document.getElementById('pp-display').addEventListener('click', e => {
   e.stopPropagation();
+  e.preventDefault();
   if (popover.classList.contains('show')) closePopover();
   else openPopover();
 });
-document.getElementById('pop-year-prev').addEventListener('click', () => {
+document.getElementById('pop-year-prev').addEventListener('click', e => {
+  e.stopPropagation();
   popoverYear--;
   renderPopover();
 });
-document.getElementById('pop-year-next').addEventListener('click', () => {
+document.getElementById('pop-year-next').addEventListener('click', e => {
+  e.stopPropagation();
   popoverYear++;
   renderPopover();
 });
 document.querySelectorAll('.pop-month').forEach(btn => {
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
     PERIOD.month = parseInt(btn.dataset.month);
     PERIOD.year = popoverYear;
     renderPeriod();
@@ -2167,8 +2341,10 @@ document.querySelectorAll('.pop-month').forEach(btn => {
     closePopover();
   });
 });
-// Fecha popover ao clicar fora
-document.addEventListener('click', e => {
+// Fecha popover ao clicar fora — usamos mousedown (dispara antes do click)
+// e checamos se o alvo está dentro do period-picker
+document.addEventListener('mousedown', e => {
+  if (!popover.classList.contains('show')) return;
   if (!e.target.closest('#period-picker')) closePopover();
 });
 // Fecha popover com Escape
@@ -2410,6 +2586,233 @@ function validaArquivo(rows) {
     }
   }
   return { hasTitle, hasHeader, valid: hasTitle || hasHeader };
+}
+
+// =========================================================================
+// DETECTOR DE TIPO DE ARQUIVO (Kigi / Stone / Sicoob)
+// =========================================================================
+function detectFileType(rows) {
+  // Kigi
+  const kigiValid = validaArquivo(rows);
+  if (kigiValid.valid) return 'kigi';
+
+  // Stone: primeira linha tem DOCUMENTO + STONECODE + BANDEIRA
+  const r0 = rows[0] || [];
+  if (String(r0[0] || '').trim() === 'DOCUMENTO' &&
+      String(r0[1] || '').trim() === 'STONECODE' &&
+      String(r0[3] || '').trim() === 'BANDEIRA') return 'stone';
+
+  // Sicoob: alguma linha tem "Data/Hora Movimento" + "Pagador"
+  for (let i = 0; i < Math.min(20, rows.length); i++) {
+    const r = rows[i] || [];
+    if (String(r[0] || '').trim() === 'Data/Hora Movimento' &&
+        String(r[3] || '').trim() === 'Pagador') return 'sicoob';
+  }
+  return 'unknown';
+}
+
+// =========================================================================
+// PARSER STONE (relatório de vendas em cartão)
+// =========================================================================
+function parseValorBR(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return v;
+  let s = String(v).replace(/R\$/g, '').replace(/\u00a0/g, '').replace(/\s/g, '');
+  // Se tem vírgula, é formato BR (1.234,56 ou 279,90). Se não, é formato US (1234.56).
+  if (s.indexOf(',') !== -1) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function parseStone(rows) {
+  const trans = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    if (!r[0]) continue;
+    const status = String(r[14] || '').trim();
+    if (status !== 'Aprovada') continue;
+
+    const dataStr = String(r[2] || '').trim();
+    const m = dataStr.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+    if (!m) continue;
+    const data = new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]);
+
+    const valor = parseValorBR(r[6]);
+    if (valor === 0) continue;
+
+    trans.push({
+      data, dataStr,
+      bandeira: String(r[3] || '').trim(),
+      produto: String(r[4] || '').trim(),
+      parcelas: parseInt(r[5]) || 1,
+      valor,
+      valorLiquido: parseValorBR(r[7]),
+      matched: false,
+      matchedWith: null
+    });
+  }
+  trans.sort((a,b) => a.data - b.data);
+  return trans;
+}
+
+// =========================================================================
+// PARSER SICOOB (extrato PIX recebido)
+// =========================================================================
+function parseSicoob(rows) {
+  let hdrIdx = -1;
+  for (let i = 0; i < Math.min(20, rows.length); i++) {
+    const r = rows[i] || [];
+    if (String(r[0] || '').trim() === 'Data/Hora Movimento' &&
+        String(r[3] || '').trim() === 'Pagador') { hdrIdx = i; break; }
+  }
+  if (hdrIdx === -1) return [];
+
+  const trans = [];
+  for (let i = hdrIdx + 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    if (!r[0] || !r[7]) continue;
+
+    const dataStr = String(r[0] || '').trim();
+    const m = dataStr.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/);
+    if (!m) continue;
+    const data = new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], +m[6]);
+
+    // Valor pode vir como "R$ 289,90" (com NBSP) ou número direto
+    const valor = parseValorBR(r[7]);
+    if (valor === 0) continue;
+
+    trans.push({
+      data, dataStr,
+      pagador: String(r[3] || '').trim(),
+      instituicao: String(r[4] || '').trim(),
+      valor,
+      matched: false,
+      matchedWith: null
+    });
+  }
+  trans.sort((a,b) => a.data - b.data);
+  return trans;
+}
+
+// =========================================================================
+// CONCILIAÇÃO PIX (Kigi PIX ↔ Sicoob recebidos)
+// =========================================================================
+function normalizarBandeiraStone(b) {
+  if (!b) return '';
+  const s = String(b).toLowerCase().replace(/[\s\-_]/g, '');
+  if (s === 'mastercard') return 'mastercard';
+  if (s === 'visa') return 'visa';
+  if (s === 'elo') return 'elo';
+  if (s === 'americanexpress') return 'amex';
+  if (s === 'hipercard') return 'hipercard';
+  return s;
+}
+function normalizarBandeiraKigi(b) {
+  if (!b) return '';
+  const s = String(b).toLowerCase().replace(/[\s\-_]/g, '');
+  if (s === 'master' || s === 'mastercard') return 'mastercard';
+  if (s === 'visa') return 'visa';
+  if (s === 'elo') return 'elo';
+  if (s === 'amex' || s === 'americanexpress') return 'amex';
+  if (s === 'hipercard' || s === 'hiper') return 'hipercard';
+  return s;
+}
+
+function conciliarPIX(vendas, sicoobTrans) {
+  // PIX esperados das vendas Kigi (só vendas positivas, ignora devoluções)
+  const pixEsperados = [];
+  for (const v of vendas) {
+    if (v.total <= 0) continue;
+    for (const p of (v.pgtos || [])) {
+      const tipo = String(p.tipo || '').toLowerCase();
+      if (tipo === 'pix') {
+        pixEsperados.push({
+          venda: v, pgto: p, valor: p.valor_total,
+          matched: false, matchedWith: null
+        });
+      }
+    }
+  }
+  // Ordena por data da venda (string DD/MM/YYYY) — primeiros casam primeiro
+  pixEsperados.sort((a,b) => {
+    const da = parseDataKigi(a.venda.data); const db = parseDataKigi(b.venda.data);
+    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+  });
+
+  // Match por valor exato (±0.01)
+  for (const pe of pixEsperados) {
+    for (const st of sicoobTrans) {
+      if (st.matched) continue;
+      if (Math.abs(st.valor - pe.valor) < 0.01) {
+        pe.matched = true; pe.matchedWith = st;
+        st.matched = true; st.matchedWith = pe;
+        break;
+      }
+    }
+  }
+
+  return {
+    esperados: pixEsperados,
+    bateu: pixEsperados.filter(p => p.matched),
+    naoBateu: pixEsperados.filter(p => !p.matched),
+    semVenda: sicoobTrans.filter(s => !s.matched)
+  };
+}
+
+function conciliarCartao(vendas, stoneTrans) {
+  const cartaoEsperados = [];
+  for (const v of vendas) {
+    if (v.total <= 0) continue;
+    for (const p of (v.pgtos || [])) {
+      const tipo = String(p.tipo || '').toLowerCase();
+      if (tipo.indexOf('cart') !== -1) {
+        cartaoEsperados.push({
+          venda: v, pgto: p, valor: p.valor_total,
+          parcelas: p.parcelas || 1, bandeira: p.bandeira,
+          tipoCartao: p.tipo, isCredito: tipo.indexOf('crédito') !== -1 || tipo.indexOf('credito') !== -1,
+          matched: false, matchedWith: null
+        });
+      }
+    }
+  }
+  cartaoEsperados.sort((a,b) => {
+    const da = parseDataKigi(a.venda.data); const db = parseDataKigi(b.venda.data);
+    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+  });
+
+  // Match: valor + bandeira + tipo (crédito/débito) + parcelas (pra crédito)
+  for (const ce of cartaoEsperados) {
+    for (const st of stoneTrans) {
+      if (st.matched) continue;
+      if (Math.abs(st.valor - ce.valor) > 0.01) continue;
+      const isStoneCredito = st.produto === 'Credito';
+      const isStoneDebito = st.produto === 'Debito' || st.produto === 'Debito Pre-pago';
+      if (ce.isCredito && !isStoneCredito) continue;
+      if (!ce.isCredito && !isStoneDebito) continue;
+      if (ce.bandeira && normalizarBandeiraKigi(ce.bandeira) !== normalizarBandeiraStone(st.bandeira)) continue;
+      if (ce.isCredito && ce.parcelas !== st.parcelas) continue;
+      ce.matched = true; ce.matchedWith = st;
+      st.matched = true; st.matchedWith = ce;
+      break;
+    }
+  }
+
+  return {
+    esperados: cartaoEsperados,
+    bateu: cartaoEsperados.filter(c => c.matched),
+    naoBateu: cartaoEsperados.filter(c => !c.matched),
+    semVenda: stoneTrans.filter(s => !s.matched)
+  };
+}
+
+// Util: parse data Kigi 'DD/MM/YYYY HH:mm' ou 'DD/MM/YYYY'
+function parseDataKigi(s) {
+  if (!s) return null;
+  const m = String(s).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+  if (!m) return null;
+  return new Date(+m[3], +m[2]-1, +m[1], +(m[4]||0), +(m[5]||0));
 }
 
 // =========================================================================
@@ -2797,7 +3200,7 @@ function downloadBlob(content, filename, mime) {
 // =========================================================================
 // STATE & RENDER
 // =========================================================================
-let STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null };
+let STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null };
 
 function showScreen(name) {
   $('upload-screen').style.display = (name==='upload') ? 'block' : 'none';
@@ -2813,26 +3216,96 @@ function setProgress(pct, step) {
   if (step) $('proc-step').textContent = step;
 }
 
-async function handleFile(file) {
-  if (!file) return;
+async function handleFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
   if (window.__xlsxFailed || typeof XLSX === 'undefined') {
     $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Biblioteca não carregada</div>Não consegui carregar a biblioteca de leitura de Excel (SheetJS). Verifique sua conexão com a internet e recarregue a página.</div>';
     return;
   }
-  STATE.sourceName = file.name;
   $('upload-alerts').innerHTML = '';
+
+  // Lê e classifica cada arquivo
+  const classificados = [];
+  for (const file of files) {
+    try {
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, {type:'array', cellDates:false, cellNF:false});
+      if (!wb.SheetNames.length) {
+        classificados.push({file, tipo:'unknown', erro:'Planilha sem abas'});
+        continue;
+      }
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+      const tipo = detectFileType(rows);
+      classificados.push({file, tipo, rows});
+    } catch (e) {
+      classificados.push({file, tipo:'erro', erro: e.message || String(e)});
+    }
+  }
+
+  // Avisa se algum não foi reconhecido
+  const desconhecidos = classificados.filter(c => c.tipo === 'unknown' || c.tipo === 'erro');
+  if (desconhecidos.length) {
+    const nomes = desconhecidos.map(c => c.file.name).join(', ');
+    $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Arquivo(s) não reconhecido(s)</div>Não consegui identificar: <strong>' + escapeHtml(nomes) + '</strong>. Esperado: Kigi (Vendas e Pagamentos), Stone (cartão) ou Sicoob (PIX).</div>';
+  }
+
+  // Processa Kigi primeiro (se tiver), depois Stone e Sicoob
+  const kigi = classificados.find(c => c.tipo === 'kigi');
+  const stone = classificados.find(c => c.tipo === 'stone');
+  const sicoob = classificados.find(c => c.tipo === 'sicoob');
+
+  // Se não tem Kigi mas só Stone/Sicoob, precisa avisar
+  if (!kigi && (stone || sicoob) && !STATE.vendas) {
+    $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Falta o arquivo do Kigi</div>Você precisa processar primeiro o relatório <strong>Vendas e Pagamentos</strong> do Kigi para fazer a conciliação. Sobe ele junto com os demais.</div>';
+    return;
+  }
+
+  // Se temos Kigi, processa ele (fluxo principal)
+  if (kigi) {
+    await processarKigi(kigi.rows, kigi.file.name, !!(stone || sicoob || STATE.stone || STATE.sicoob));
+  }
+
+  // Agora processa Stone/Sicoob se vieram
+  if (stone) {
+    try {
+      STATE.stone = parseStone(stone.rows);
+      STATE.stoneFile = stone.file.name;
+    } catch (e) {
+      console.error('Erro Stone:', e);
+    }
+  }
+  if (sicoob) {
+    try {
+      STATE.sicoob = parseSicoob(sicoob.rows);
+      STATE.sicoobFile = sicoob.file.name;
+    } catch (e) {
+      console.error('Erro Sicoob:', e);
+    }
+  }
+
+  // Se tem Kigi + (Stone ou Sicoob), roda conciliação
+  if (STATE.vendas && (STATE.stone || STATE.sicoob)) {
+    rodarConciliacao();
+    renderConciliacao();
+    $('nav-conciliacao').style.display = '';
+    if (STATE.conciliacao && STATE.conciliacao.totalPendencias > 0) {
+      $('conc-badge').textContent = STATE.conciliacao.totalPendencias;
+      $('conc-badge').style.display = '';
+    } else {
+      $('conc-badge').style.display = 'none';
+    }
+    // Se Stone ou Sicoob foi carregado AGORA (nesta leva), abre a aba Conciliação direto
+    if (stone || sicoob) abrirView('conciliacao');
+  }
+}
+
+async function processarKigi(rows, fileName, temConciliacao) {
+  STATE.sourceName = fileName;
   showScreen('processing');
-  setProgress(8, 'Lendo arquivo…');
-
+  setProgress(8, 'Lendo arquivo do Kigi…');
   try {
-    const data = await file.arrayBuffer();
-    await sleep(120);
-    setProgress(25, 'Decodificando planilha…');
-    const wb = XLSX.read(data, {type:'array', cellDates:false, cellNF:false});
-    if (!wb.SheetNames.length) throw new Error('A planilha não tem nenhuma aba legível.');
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
-
     await sleep(80);
     setProgress(40, 'Verificando formato do arquivo…');
     const check = validaArquivo(rows);
@@ -2847,7 +3320,7 @@ async function handleFile(file) {
     let vendas = parseVendas(rows);
     if (vendas.length === 0) {
       showScreen('upload');
-      $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Nenhuma venda encontrada</div>O arquivo parece ser do Kigi, mas não consegui identificar nenhuma venda. Pode estar vazio ou em um formato diferente.</div>';
+      $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Nenhuma venda encontrada</div>O arquivo parece ser do Kigi, mas não consegui identificar nenhuma venda.</div>';
       return;
     }
 
@@ -2866,7 +3339,7 @@ async function handleFile(file) {
     const totMeu = meusTotalizadores(vendas);
 
     setProgress(100, 'Pronto.');
-    await sleep(180);
+    await sleep(120);
 
     STATE.vendas = vendas;
     STATE.anomalias = anomalias;
@@ -2880,15 +3353,238 @@ async function handleFile(file) {
     showScreen('results');
     window.scrollTo({top:0, behavior:'smooth'});
 
-    // Auto-save no Firestore (compartilhado entre Loretto e Ávia)
     salvarProcessamentoNoFirestore();
-
   } catch (e) {
     console.error(e);
     showScreen('upload');
     $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Erro ao processar</div>' + (e.message || e) + '</div>';
   }
 }
+
+function rodarConciliacao() {
+  if (!STATE.vendas) { STATE.conciliacao = null; return; }
+  const pix = STATE.sicoob ? conciliarPIX(STATE.vendas, STATE.sicoob) : null;
+  const cartao = STATE.stone ? conciliarCartao(STATE.vendas, STATE.stone) : null;
+
+  const totalPendencias =
+    (pix ? pix.naoBateu.length + pix.semVenda.length : 0) +
+    (cartao ? cartao.naoBateu.length + cartao.semVenda.length : 0);
+
+  STATE.conciliacao = { pix, cartao, totalPendencias };
+}
+
+function renderConciliacao() {
+  if (!STATE.conciliacao || !STATE.vendas) {
+    $('conciliacao-content').innerHTML = '';
+    return;
+  }
+  const c = STATE.conciliacao;
+
+  // Sumário
+  const pixOk = c.pix ? c.pix.bateu.length : 0;
+  const pixNok = c.pix ? c.pix.naoBateu.length : 0;
+  const pixSemV = c.pix ? c.pix.semVenda.length : 0;
+  const cartOk = c.cartao ? c.cartao.bateu.length : 0;
+  const cartNok = c.cartao ? c.cartao.naoBateu.length : 0;
+  const cartSemV = c.cartao ? c.cartao.semVenda.length : 0;
+
+  const pixOkVal = c.pix ? c.pix.bateu.reduce((s,x)=>s+x.valor,0) : 0;
+  const pixNokVal = c.pix ? c.pix.naoBateu.reduce((s,x)=>s+x.valor,0) : 0;
+  const pixSemVal = c.pix ? c.pix.semVenda.reduce((s,x)=>s+x.valor,0) : 0;
+  const cartOkVal = c.cartao ? c.cartao.bateu.reduce((s,x)=>s+x.valor,0) : 0;
+  const cartNokVal = c.cartao ? c.cartao.naoBateu.reduce((s,x)=>s+x.valor,0) : 0;
+  const cartSemVal = c.cartao ? c.cartao.semVenda.reduce((s,x)=>s+x.valor,0) : 0;
+
+  // Por vendedora — agrega pendências
+  const porVend = new Map();
+  if (c.pix) {
+    for (const pe of c.pix.naoBateu) {
+      const v = (pe.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
+      if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
+      porVend.get(v).qtPix++;
+      porVend.get(v).valPix += pe.valor;
+    }
+  }
+  if (c.cartao) {
+    for (const ce of c.cartao.naoBateu) {
+      const v = (ce.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
+      if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
+      porVend.get(v).qtCart++;
+      porVend.get(v).valCart += ce.valor;
+    }
+  }
+  const vendArr = [...porVend.entries()].sort((a,b) => (b[1].valPix+b[1].valCart)-(a[1].valPix+a[1].valCart));
+
+  // Detalhes de cada caso
+  function rowKigiSemRec(pe, tipo) {
+    const extras = tipo === 'cartao'
+      ? ` · ${pe.bandeira || '—'} ${pe.isCredito ? pe.parcelas + 'x' : 'débito'}`
+      : '';
+    return `<tr>
+      <td class="text">${escapeHtml(pe.venda.data || '—')}</td>
+      <td class="text">${escapeHtml(pe.venda.numero || '—')}</td>
+      <td class="text">${escapeHtml((pe.venda.cliente||'').slice(0,30))}</td>
+      <td class="text">${escapeHtml(pe.venda.vendedor || '—')}</td>
+      <td class="text">${tipo === 'pix' ? 'PIX' : 'Cartão'}${extras}</td>
+      <td class="num">${fmtBRL(pe.valor)}</td>
+    </tr>`;
+  }
+  function rowRecSemVenda(t, tipo) {
+    if (tipo === 'pix') {
+      return `<tr>
+        <td class="text">${escapeHtml(t.dataStr)}</td>
+        <td class="text">${escapeHtml((t.pagador || '—').slice(0,30))}</td>
+        <td class="text">${escapeHtml((t.instituicao || '—').slice(0,20))}</td>
+        <td class="num">${fmtBRL(t.valor)}</td>
+      </tr>`;
+    } else {
+      return `<tr>
+        <td class="text">${escapeHtml(t.dataStr)}</td>
+        <td class="text">${escapeHtml(t.bandeira)}</td>
+        <td class="text">${escapeHtml(t.produto)}${t.produto==='Credito' ? ' '+t.parcelas+'x' : ''}</td>
+        <td class="num">${fmtBRL(t.valor)}</td>
+      </tr>`;
+    }
+  }
+
+  const html = `
+    <div class="conc-header">
+      <div>
+        <h2>Conciliação Financeira</h2>
+        <p class="conc-sub">Cruzamento entre vendas registradas no Kigi e os recebimentos efetivos (PIX Sicoob + cartão Stone). ${c.totalPendencias === 0 ? 'Tudo bate ✓' : c.totalPendencias + ' pendências encontradas.'}</p>
+      </div>
+      <div class="conc-sources">
+        ${STATE.sicoob ? `<span class="conc-chip ok">PIX Sicoob · ${STATE.sicoob.length} transações</span>` : `<span class="conc-chip miss">Falta extrato PIX (Sicoob)</span>`}
+        ${STATE.stone ? `<span class="conc-chip ok">Cartão Stone · ${STATE.stone.length} transações</span>` : `<span class="conc-chip miss">Falta relatório Stone</span>`}
+      </div>
+    </div>
+
+    <div class="conc-summary">
+      <div class="conc-card ok">
+        <div class="conc-card-label">Conciliado</div>
+        <div class="conc-card-val">${fmtBRL(pixOkVal + cartOkVal)}</div>
+        <div class="conc-card-sub">${pixOk + cartOk} transações batem com vendas Kigi</div>
+      </div>
+      <div class="conc-card warn">
+        <div class="conc-card-label">Kigi sem recebimento</div>
+        <div class="conc-card-val">${fmtBRL(pixNokVal + cartNokVal)}</div>
+        <div class="conc-card-sub">${pixNok + cartNok} vendas registradas sem PIX/cartão correspondente</div>
+      </div>
+      <div class="conc-card crit">
+        <div class="conc-card-label">Recebido sem venda</div>
+        <div class="conc-card-val">${fmtBRL(pixSemVal + cartSemVal)}</div>
+        <div class="conc-card-sub">${pixSemV + cartSemV} entradas sem registro no Kigi</div>
+      </div>
+    </div>
+
+    ${vendArr.length > 0 ? `
+    <div class="card" style="margin-top:24px;">
+      <div class="card-head">
+        <h3>Pendências por vendedora</h3>
+        <span class="head-meta">Vendas Kigi sem recebimento confirmado</span>
+      </div>
+      <div class="table-wrap">
+        <table class="conc-table">
+          <thead><tr>
+            <th>Vendedora</th>
+            <th class="num">PIX pendente (qt · valor)</th>
+            <th class="num">Cartão pendente (qt · valor)</th>
+            <th class="num">Total</th>
+          </tr></thead>
+          <tbody>
+            ${vendArr.map(([nome, d]) => `<tr>
+              <td class="text"><strong>${escapeHtml(nome)}</strong></td>
+              <td class="num">${d.qtPix > 0 ? d.qtPix + ' · ' + fmtBRL(d.valPix) : '—'}</td>
+              <td class="num">${d.qtCart > 0 ? d.qtCart + ' · ' + fmtBRL(d.valCart) : '—'}</td>
+              <td class="num"><strong>${fmtBRL(d.valPix + d.valCart)}</strong></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ''}
+
+    ${(pixNok > 0 || cartNok > 0) ? `
+    <div class="card" style="margin-top:24px;">
+      <div class="card-head">
+        <h3>⚠ Vendas no Kigi sem recebimento</h3>
+        <span class="head-meta">${pixNok + cartNok} ocorrências · ${fmtBRL(pixNokVal + cartNokVal)}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="conc-table">
+          <thead><tr>
+            <th>Data</th><th>Nº</th><th>Cliente</th><th>Vendedora</th><th>Forma</th><th class="num">Valor</th>
+          </tr></thead>
+          <tbody>
+            ${c.pix ? c.pix.naoBateu.map(p => rowKigiSemRec(p, 'pix')).join('') : ''}
+            ${c.cartao ? c.cartao.naoBateu.map(p => rowKigiSemRec(p, 'cartao')).join('') : ''}
+          </tbody>
+        </table>
+      </div>
+      <p class="conc-foot">⚠ Estas vendas foram registradas no sistema mas não há entrada correspondente no PIX Sicoob ou no cartão Stone. Pode ser cliente que não pagou, erro de registro, ou venda pendente.</p>
+    </div>` : ''}
+
+    ${pixSemV > 0 ? `
+    <div class="card" style="margin-top:24px;">
+      <div class="card-head">
+        <h3>💰 PIX recebidos sem venda no Kigi</h3>
+        <span class="head-meta">${pixSemV} entradas · ${fmtBRL(pixSemVal)}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="conc-table">
+          <thead><tr>
+            <th>Data/Hora</th><th>Pagador</th><th>Instituição</th><th class="num">Valor</th>
+          </tr></thead>
+          <tbody>
+            ${c.pix.semVenda.map(t => rowRecSemVenda(t, 'pix')).join('')}
+          </tbody>
+        </table>
+      </div>
+      <p class="conc-foot">💰 Estes PIX entraram na conta Sicoob mas não há venda correspondente no Kigi. Pode ser vendedora que esqueceu de lançar, venda lançada em outra data, ou recebimento avulso.</p>
+    </div>` : ''}
+
+    ${cartSemV > 0 ? `
+    <div class="card" style="margin-top:24px;">
+      <div class="card-head">
+        <h3>💰 Cartão aprovado sem venda no Kigi</h3>
+        <span class="head-meta">${cartSemV} entradas · ${fmtBRL(cartSemVal)}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="conc-table">
+          <thead><tr>
+            <th>Data/Hora</th><th>Bandeira</th><th>Tipo</th><th class="num">Valor</th>
+          </tr></thead>
+          <tbody>
+            ${c.cartao.semVenda.map(t => rowRecSemVenda(t, 'cartao')).join('')}
+          </tbody>
+        </table>
+      </div>
+      <p class="conc-foot">💰 Estes cartões foram aprovados na Stone mas não há venda correspondente no Kigi. Vendedora pode ter esquecido de finalizar a venda no sistema.</p>
+    </div>` : ''}
+
+    ${c.totalPendencias === 0 ? `
+    <div class="card" style="margin-top:24px; text-align:center; padding:60px 20px;">
+      <div style="font-size:48px; margin-bottom:12px;">✓</div>
+      <h3 style="color:var(--gold); margin-bottom:8px;">Conciliação perfeita</h3>
+      <p style="color:var(--muted);">Todas as vendas do Kigi têm recebimento correspondente, e todas as entradas no PIX/cartão têm venda registrada.</p>
+    </div>` : ''}
+  `;
+
+  $('conciliacao-content').innerHTML = html;
+}
+
+function abrirView(name) {
+  $$('.topnav button').forEach(x => x.classList.remove('active'));
+  const btn = $$('.topnav button').find(b => b.dataset.view === name);
+  if (btn) btn.classList.add('active');
+  $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
+  window.scrollTo({top: $('topnav').offsetTop + $('topnav').offsetHeight, behavior: 'smooth'});
+}
+
+async function handleFile(file) {
+  // Mantido por compatibilidade — agora delega para handleFiles
+  return handleFiles([file]);
+}
+
 
 function renderAll() {
   // Chip de arquivo
@@ -3287,13 +3983,25 @@ function escapeHtml(s) {
 // =========================================================================
 const dropzone = $('dropzone');
 const fileInput = $('file-input');
-// O label nativo já dispara click no input filho — sem listener manual aqui pra
-// evitar duplo trigger (que causava "abrir e fechar" o diálogo).
+// Trocamos o <label> por <div> e disparamos o click manualmente.
+// Isso evita o double-trigger nativo do label (que estava causando "abrir e fechar" o diálogo).
+dropzone.addEventListener('click', e => {
+  // Não re-dispara se o próprio input recebeu o click (não acontece com pointer-events:none, mas é defensivo)
+  if (e.target === fileInput) return;
+  fileInput.click();
+});
+// Acessibilidade: Enter ou Espaço também abrem o seletor
+dropzone.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
 fileInput.addEventListener('change', e => {
-  if (e.target.files && e.target.files[0]) {
-    const file = e.target.files[0];
+  if (e.target.files && e.target.files.length > 0) {
+    const files = e.target.files;
     e.target.value = ''; // permite re-selecionar o mesmo arquivo depois
-    handleFile(file);
+    handleFiles(files);
   }
 });
 dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -3301,11 +4009,11 @@ dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover
 dropzone.addEventListener('drop', e => {
   e.preventDefault();
   dropzone.classList.remove('dragover');
-  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
 });
 
 function resetApp() {
-  STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null };
+  STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null };
   fileInput.value = '';
   showScreen('upload');
   window.scrollTo({top:0, behavior:'smooth'});
