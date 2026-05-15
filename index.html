@@ -3225,9 +3225,15 @@ async function handleFiles(fileList) {
   }
   $('upload-alerts').innerHTML = '';
 
+  // Mostra tela de processing logo (mesmo só pra ler os arquivos)
+  showScreen('processing');
+  setProgress(5, files.length === 1 ? 'Lendo arquivo…' : 'Lendo ' + files.length + ' arquivos…');
+
   // Lê e classifica cada arquivo
   const classificados = [];
-  for (const file of files) {
+  for (let idx = 0; idx < files.length; idx++) {
+    const file = files[idx];
+    setProgress(5 + Math.floor((idx / files.length) * 20), 'Lendo ' + file.name + '…');
     try {
       const data = await file.arrayBuffer();
       const wb = XLSX.read(data, {type:'array', cellDates:false, cellNF:false});
@@ -3240,15 +3246,23 @@ async function handleFiles(fileList) {
       const tipo = detectFileType(rows);
       classificados.push({file, tipo, rows});
     } catch (e) {
+      console.error('Erro lendo', file.name, e);
       classificados.push({file, tipo:'erro', erro: e.message || String(e)});
     }
   }
 
   // Avisa se algum não foi reconhecido
   const desconhecidos = classificados.filter(c => c.tipo === 'unknown' || c.tipo === 'erro');
+  const reconhecidos = classificados.filter(c => c.tipo === 'kigi' || c.tipo === 'stone' || c.tipo === 'sicoob');
   if (desconhecidos.length) {
-    const nomes = desconhecidos.map(c => c.file.name).join(', ');
-    $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Arquivo(s) não reconhecido(s)</div>Não consegui identificar: <strong>' + escapeHtml(nomes) + '</strong>. Esperado: Kigi (Vendas e Pagamentos), Stone (cartão) ou Sicoob (PIX).</div>';
+    const nomes = desconhecidos.map(c => c.file.name + (c.erro ? ' (' + c.erro + ')' : '')).join('<br>');
+    $('upload-alerts').innerHTML = '<div class="alert-banner crit"><div class="alert-title">Arquivo(s) não reconhecido(s)</div>Não consegui identificar:<br><strong>' + escapeHtml(nomes).replace(/&lt;br&gt;/g, '<br>') + '</strong><br><br>Tipos aceitos: <strong>Kigi</strong> (Vendas e Pagamentos), <strong>Stone</strong> (relatório de cartão), <strong>Sicoob</strong> (Extrato PIX).</div>';
+  }
+
+  // Se NADA foi reconhecido, volta pra upload
+  if (!reconhecidos.length) {
+    showScreen('upload');
+    return;
   }
 
   // Processa Kigi primeiro (se tiver), depois Stone e Sicoob
@@ -3999,7 +4013,8 @@ dropzone.addEventListener('keydown', e => {
 });
 fileInput.addEventListener('change', e => {
   if (e.target.files && e.target.files.length > 0) {
-    const files = e.target.files;
+    // IMPORTANTE: tira um snapshot ANTES de limpar o value, senão o FileList é invalidado
+    const files = Array.from(e.target.files);
     e.target.value = ''; // permite re-selecionar o mesmo arquivo depois
     handleFiles(files);
   }
@@ -4009,7 +4024,9 @@ dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover
 dropzone.addEventListener('drop', e => {
   e.preventDefault();
   dropzone.classList.remove('dragover');
-  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    handleFiles(Array.from(e.dataTransfer.files));
+  }
 });
 
 function resetApp() {
