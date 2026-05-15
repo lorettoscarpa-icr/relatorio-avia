@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central de Vendas · Loretto Scarpa</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 <!-- Fontes Playfair Display + Barlow + DM Mono embedadas em base64 (100% offline, sem CDN) -->
 <style>
 @font-face {
@@ -1137,6 +1139,93 @@ footer {
   letter-spacing: 0.01em;
 }
 
+/* Popover do seletor de período */
+.pp-display {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 180ms;
+}
+.pp-display:hover { background: var(--gold-faint); }
+
+.period-picker { position: relative; }
+.period-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 18px;
+  min-width: 280px;
+  z-index: 100;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+}
+.period-popover.show { display: block; animation: fadeIn 180ms ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-4px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.pop-year-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.pop-year-arrow {
+  width: 28px; height: 28px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 16px;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 180ms;
+}
+.pop-year-arrow:hover { background: var(--gold-faint); border-color: var(--gold); }
+.pop-year {
+  font-family: 'Playfair Display', 'Didot', Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.pop-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pop-month {
+  padding: 10px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--cream);
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: all 180ms;
+}
+.pop-month:hover {
+  background: var(--gold-faint);
+  border-color: var(--line);
+}
+.pop-month.active {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.pop-month.current {
+  border-color: var(--line-strong);
+  color: var(--gold);
+}
+
 .btn-hub-back {
   display: none;
   padding: 8px 14px;
@@ -1181,6 +1270,170 @@ footer {
   font-size: 13px;
   color: var(--gold);
   letter-spacing: 0.01em;
+}
+
+/* SYNC INDICATOR */
+.sync-indicator {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sync-indicator.show { display: inline-flex; }
+.sync-indicator .sync-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted-2);
+  flex-shrink: 0;
+  transition: background 240ms;
+}
+.sync-indicator[data-status="connecting"] .sync-dot { background: var(--warning); animation: pulseDot 1.4s ease-in-out infinite; }
+.sync-indicator[data-status="synced"]     .sync-dot { background: var(--success); }
+.sync-indicator[data-status="saving"]     .sync-dot { background: var(--gold); animation: pulseDot 1.0s ease-in-out infinite; }
+.sync-indicator[data-status="offline"]    .sync-dot { background: var(--muted-2); }
+.sync-indicator[data-status="error"]      .sync-dot { background: var(--danger); }
+@keyframes pulseDot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* HISTÓRICO */
+.gold-badge { background: var(--gold) !important; color: var(--bg) !important; }
+.hist-empty {
+  padding: 60px 40px;
+  text-align: center;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.hist-empty .icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+.hist-empty h3 {
+  font-family: 'Playfair Display', 'Didot', Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.hist-empty p {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 460px;
+  margin: 0 auto;
+}
+.hist-list { display: flex; flex-direction: column; gap: 14px; }
+.hist-item {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  padding: 22px 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: center;
+  transition: all 240ms ease;
+}
+.hist-item:hover { border-left-color: var(--gold-light); background: var(--bg-3); }
+.hist-item .left { display: flex; flex-direction: column; gap: 6px; }
+.hist-item .period {
+  font-family: 'Playfair Display', 'Didot', Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.hist-item .meta {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hist-item .filename {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--cream);
+  word-break: break-all;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+.hist-item .metrics {
+  display: flex;
+  gap: 28px;
+  margin-top: 12px;
+}
+.hist-item .metrics .m {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hist-item .metrics .m-val {
+  font-family: 'Playfair Display', 'Didot', Georgia, serif;
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--cream);
+  line-height: 1;
+}
+.hist-item .metrics .m-val.gold { color: var(--gold); }
+.hist-item .metrics .m-lbl {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.hist-item .tags {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+.hist-item .tag-anom {
+  padding: 4px 10px;
+  border-radius: 2px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.hist-item .tag-anom.crit { background: rgba(192, 80, 74, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+.hist-item .tag-anom.warn { background: rgba(212, 180, 90, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+.hist-item .tag-anom.ok { background: rgba(92, 184, 92, 0.15); color: var(--success); border: 1px solid rgba(92, 184, 92, 0.4); }
+.hist-item .tag-author {
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.hist-item .delete-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted-2);
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 180ms;
+  margin-top: 8px;
+}
+.hist-item .delete-btn:hover { color: var(--danger); border-color: var(--danger); }
+@media (max-width: 720px) {
+  .hist-item { grid-template-columns: 1fr; }
+  .hist-item .tags { align-items: flex-start; }
+  .hist-item .metrics { flex-wrap: wrap; gap: 16px; }
 }
 
 @media (max-width: 720px) {
@@ -1240,11 +1493,32 @@ footer {
   <div class="header-right">
     <div class="period-picker" id="period-picker">
       <button class="pp-arrow" id="pp-prev" title="Mês anterior">‹</button>
-      <div class="pp-display">
+      <button class="pp-display" id="pp-display" type="button" title="Selecionar mês e ano">
         <span class="pp-dot"></span>
         <span class="pp-text" id="pp-text">Maio 2026</span>
-      </div>
+      </button>
       <button class="pp-arrow" id="pp-next" title="Próximo mês">›</button>
+      <div class="period-popover" id="period-popover">
+        <div class="pop-year-row">
+          <button class="pop-year-arrow" id="pop-year-prev" type="button">‹</button>
+          <span class="pop-year" id="pop-year">2026</span>
+          <button class="pop-year-arrow" id="pop-year-next" type="button">›</button>
+        </div>
+        <div class="pop-month-grid" id="pop-month-grid">
+          <button class="pop-month" data-month="0" type="button">Jan</button>
+          <button class="pop-month" data-month="1" type="button">Fev</button>
+          <button class="pop-month" data-month="2" type="button">Mar</button>
+          <button class="pop-month" data-month="3" type="button">Abr</button>
+          <button class="pop-month" data-month="4" type="button">Mai</button>
+          <button class="pop-month" data-month="5" type="button">Jun</button>
+          <button class="pop-month" data-month="6" type="button">Jul</button>
+          <button class="pop-month" data-month="7" type="button">Ago</button>
+          <button class="pop-month" data-month="8" type="button">Set</button>
+          <button class="pop-month" data-month="9" type="button">Out</button>
+          <button class="pop-month" data-month="10" type="button">Nov</button>
+          <button class="pop-month" data-month="11" type="button">Dez</button>
+        </div>
+      </div>
     </div>
     <div class="file-chip" id="file-chip"><span class="dot"></span><span class="name" id="file-chip-name"></span></div>
     <button class="btn-ghost hidden" id="btn-new">↑ Substituir arquivo</button>
@@ -1252,6 +1526,10 @@ footer {
       <span class="ap-dot"></span>
       <span class="ap-label">Logado como</span>
       <span class="ap-name" id="ap-name">—</span>
+    </div>
+    <div class="sync-indicator" id="sync-indicator" title="Status da sincronização com a nuvem">
+      <span class="sync-dot"></span>
+      <span class="sync-text" id="sync-text">Conectando…</span>
     </div>
     <button class="btn-hub-back" id="btn-hub-back">← Trocar</button>
     <span class="version-tag">v1.2 · Kigi · offline</span>
@@ -1263,6 +1541,7 @@ footer {
   <button data-view="rankings">Rankings & Mix</button>
   <button data-view="anomalias">Anomalias <span class="badge" id="anom-badge" style="display:none;">0</span></button>
   <button data-view="validacao">Validação <span class="badge warn" id="val-badge" style="display:none;">!</span></button>
+  <button data-view="historico">Histórico <span class="badge gold-badge" id="hist-badge" style="display:none;">0</span></button>
 </nav>
 
 <main>
@@ -1476,6 +1755,14 @@ footer {
       <div id="validation-notes"></div>
     </div>
 
+    <!-- VIEW: HISTÓRICO -->
+    <div class="view" data-view="historico">
+      <div class="section-label">
+        <span class="label">Histórico de processamentos</span>
+        <span class="meta" id="hist-meta">—</span>
+      </div>
+      <div id="historico-content"></div>
+    </div>
   </section>
 </main>
 
@@ -1487,8 +1774,295 @@ footer {
 
 <script>
 // =========================================================================
-// HUB / SELEÇÃO DE EMPRESA + SELETOR DE PERÍODO
+// HUB / SELEÇÃO DE EMPRESA + SELETOR DE PERÍODO + FIREBASE SYNC
 // =========================================================================
+
+// === FIREBASE CONFIG (padrão Loretto Scarpa) ===
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCogQoTSULCdC1JhTb0IUilWAIA1itBJ8U",
+  authDomain: "loretto-scarpa-l-icr.firebaseapp.com",
+  projectId: "loretto-scarpa-l-icr",
+  storageBucket: "loretto-scarpa-l-icr.firebasestorage.app",
+  messagingSenderId: "428188657366",
+  appId: "1:428188657366:web:e68fa89193a0a51d83cb77"
+};
+const CLOUD_DOC_PATH = { collection: 'ls_relatorios_vendas', doc: 'main' };
+const PROFILE_KEY = 'ls_profile_id';
+
+// Singleton: inicializa só uma vez (mesmo padrão dos outros dashboards)
+let _firebaseApp = null;
+let _firestore = null;
+function ensureFirebase() {
+  if (typeof firebase === 'undefined') return false;
+  if (!_firebaseApp) {
+    try {
+      _firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+      _firestore = firebase.firestore();
+      _firestore.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    } catch (e) {
+      console.error('[Firebase] init failed:', e);
+      return false;
+    }
+  }
+  return true;
+}
+function getDb() { return ensureFirebase() ? _firestore : null; }
+
+// Estado de sincronização
+const SYNC_STATE = {
+  status: 'connecting',  // connecting | synced | saving | offline | error
+  historico: [],         // array local de processamentos
+  unsubscribe: null,     // função pra parar de ouvir
+  justSavedHash: null    // hash da última escrita pra evitar eco
+};
+
+function setSyncStatus(status, text) {
+  SYNC_STATE.status = status;
+  const ind = document.getElementById('sync-indicator');
+  if (!ind) return;
+  ind.setAttribute('data-status', status);
+  const labels = {
+    connecting: 'Conectando',
+    synced: 'Sincronizado',
+    saving: 'Salvando',
+    offline: 'Offline',
+    error: 'Erro'
+  };
+  document.getElementById('sync-text').textContent = text || labels[status] || status;
+}
+
+// === Listener real-time do histórico ===
+function startHistoricoListener(retries = 8) {
+  const db = getDb();
+  if (!db) {
+    if (retries > 0) {
+      setSyncStatus('connecting');
+      setTimeout(() => startHistoricoListener(retries - 1), 300);
+    } else {
+      setSyncStatus('offline');
+    }
+    return;
+  }
+  if (SYNC_STATE.unsubscribe) SYNC_STATE.unsubscribe();
+  setSyncStatus('connecting');
+  const docRef = db.collection(CLOUD_DOC_PATH.collection).doc(CLOUD_DOC_PATH.doc);
+  SYNC_STATE.unsubscribe = docRef.onSnapshot(
+    (snap) => {
+      const data = snap.exists ? (snap.data() || {}) : {};
+      SYNC_STATE.historico = Array.isArray(data.processamentos) ? data.processamentos : [];
+      // Ordena por data desc (mais recente primeiro)
+      SYNC_STATE.historico.sort((a, b) => {
+        const ta = a.processadoEm?.toMillis ? a.processadoEm.toMillis() : (a.processadoEm || 0);
+        const tb = b.processadoEm?.toMillis ? b.processadoEm.toMillis() : (b.processadoEm || 0);
+        return tb - ta;
+      });
+      setSyncStatus('synced');
+      renderHistorico();
+      atualizaBadgeHistorico();
+    },
+    (err) => {
+      console.error('[Firebase] snapshot error:', err);
+      setSyncStatus('error');
+    }
+  );
+}
+
+function stopHistoricoListener() {
+  if (SYNC_STATE.unsubscribe) {
+    SYNC_STATE.unsubscribe();
+    SYNC_STATE.unsubscribe = null;
+  }
+}
+
+// === Salvar processamento atual no Firestore ===
+async function salvarProcessamentoNoFirestore() {
+  if (!STATE || !STATE.vendas) return;
+  const db = getDb();
+  if (!db) { setSyncStatus('offline'); return; }
+
+  const ven = STATE.vendas.filter(v => v.total > 0);
+  const totReceita = ven.reduce((a, v) => a + v.total, 0);
+  const totItens = ven.reduce((a, v) => a + v.itens, 0);
+  const tm = ven.length ? totReceita / ven.length : 0;
+  const pa = ven.length ? totItens / ven.length : 0;
+  const devolucoes = STATE.vendas.filter(v => v.total < 0).length;
+
+  const a = STATE.anomalias || {};
+  const totalAnom = ['sem_vendedor','cartao_sem_bandeira','bandeira_desconhecida','desconto_alto','venda_zerada_desconto','numero_duplicado','soma_pagto_divergente']
+    .reduce((s, k) => s + ((a[k]||[]).length), 0);
+
+  let validacaoOk = true;
+  let difTotal = 0;
+  if (STATE.totKigi && STATE.totKigi._found) {
+    const totalKigi = STATE.totKigi.total_geral || 0;
+    let totalMeu = 0;
+    for (const grp of ['a_vista','a_prazo','creditos']) {
+      for (const v of Object.values(STATE.totMeu[grp] || {})) totalMeu += v;
+    }
+    difTotal = Math.round((totalMeu - totalKigi) * 100) / 100;
+    for (const grp of ['a_vista','a_prazo','creditos']) {
+      for (const [k,vk] of Object.entries(STATE.totKigi[grp])) {
+        const vm = (STATE.totMeu[grp] || {})[k] || 0;
+        if (Math.abs(vm - vk) > 0.05) validacaoOk = false;
+      }
+    }
+  }
+
+  const profileName = BRAND_NAMES[CURRENT_BRAND] || 'Desconhecido';
+  const item = {
+    id: (crypto.randomUUID && crypto.randomUUID()) || ('id-' + Date.now() + '-' + Math.random().toString(36).slice(2,9)),
+    periodo: {
+      mes: PERIOD.month + 1,
+      ano: PERIOD.year,
+      label: MONTH_NAMES_PT[PERIOD.month] + ' ' + PERIOD.year
+    },
+    processadoEm: new Date().toISOString(),
+    processadoPor: profileName,
+    arquivo: STATE.sourceName || '',
+    metricas: {
+      notas: STATE.vendas.length,
+      vendas: ven.length,
+      devolucoes,
+      pecas: totItens,
+      receita: Math.round(totReceita * 100) / 100,
+      ticketMedio: Math.round(tm * 100) / 100,
+      pa: Math.round(pa * 100) / 100
+    },
+    anomalias: {
+      total: totalAnom,
+      sem_vendedor: (a.sem_vendedor || []).length,
+      cartao_sem_bandeira: (a.cartao_sem_bandeira || []).length,
+      bandeira_desconhecida: (a.bandeira_desconhecida || []).length,
+      desconto_alto: (a.desconto_alto || []).length,
+      venda_zerada_desconto: (a.venda_zerada_desconto || []).length,
+      numero_duplicado: (a.numero_duplicado || []).length,
+      soma_pagto_divergente: (a.soma_pagto_divergente || []).length
+    },
+    validacao: { ok: validacaoOk, diff_total: difTotal }
+  };
+
+  setSyncStatus('saving');
+  try {
+    // Adiciona ao array local pra render imediato (otimista)
+    const novosProcessamentos = [item, ...SYNC_STATE.historico.filter(p => p.id !== item.id)];
+    SYNC_STATE.justSavedHash = JSON.stringify(novosProcessamentos.map(p => p.id));
+
+    await db.collection(CLOUD_DOC_PATH.collection).doc(CLOUD_DOC_PATH.doc).set({
+      processamentos: novosProcessamentos,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: profileName
+    }, { merge: false });
+    setSyncStatus('synced');
+  } catch (e) {
+    console.error('[Firebase] save failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+// === Deletar item do histórico ===
+async function deletarProcessamento(id) {
+  if (!confirm('Remover este processamento do histórico? Essa ação não pode ser desfeita.')) return;
+  const db = getDb();
+  if (!db) return;
+  const profileName = BRAND_NAMES[CURRENT_BRAND] || 'Desconhecido';
+  const filtrados = SYNC_STATE.historico.filter(p => p.id !== id);
+  setSyncStatus('saving');
+  try {
+    await db.collection(CLOUD_DOC_PATH.collection).doc(CLOUD_DOC_PATH.doc).set({
+      processamentos: filtrados,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: profileName
+    }, { merge: false });
+    setSyncStatus('synced');
+  } catch (e) {
+    console.error('[Firebase] delete failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+// === Render do histórico ===
+function fmtBRLHist(v) { return 'R$ ' + (Math.round(v*100)/100).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtNumHist(n) { return Math.round(n).toLocaleString('pt-BR'); }
+function fmtDataPT(iso) {
+  try {
+    const d = new Date(iso);
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const yy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mn = String(d.getMinutes()).padStart(2,'0');
+    return `${dd}/${mm}/${yy} ${hh}:${mn}`;
+  } catch { return ''; }
+}
+
+function renderHistorico() {
+  const container = document.getElementById('historico-content');
+  if (!container) return;
+  const meta = document.getElementById('hist-meta');
+  if (SYNC_STATE.historico.length === 0) {
+    if (meta) meta.textContent = 'Nenhum processamento salvo ainda';
+    container.innerHTML = `
+      <div class="hist-empty">
+        <div class="icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h3>Nenhum processamento ainda</h3>
+        <p>Quando você processar um relatório, ele aparecerá aqui automaticamente. O histórico é compartilhado entre todas as máquinas que entram na Central de Vendas.</p>
+      </div>`;
+    return;
+  }
+  if (meta) meta.textContent = `${SYNC_STATE.historico.length} processamento${SYNC_STATE.historico.length === 1 ? '' : 's'} salvos`;
+
+  let html = '<div class="hist-list">';
+  for (const p of SYNC_STATE.historico) {
+    const tag = p.anomalias?.total === 0 ? 'ok' : (p.anomalias?.total > 50 ? 'crit' : 'warn');
+    const tagTxt = p.anomalias?.total === 0 ? '✓ sem anomalias' : `⚠ ${p.anomalias?.total || 0} anomalias`;
+    const valid = p.validacao?.ok ? '✓ Conforme Kigi' : `△ Δ ${fmtBRLHist(p.validacao?.diff_total || 0)}`;
+    html += `<div class="hist-item">
+      <div class="left">
+        <div class="period">${escapeHtml(p.periodo?.label || '—')}</div>
+        <div class="meta">${fmtDataPT(p.processadoEm)} · por ${escapeHtml(p.processadoPor || '—')}</div>
+        ${p.arquivo ? `<div class="filename">${escapeHtml(p.arquivo)}</div>` : ''}
+        <div class="metrics">
+          <div class="m"><div class="m-val">${fmtNumHist(p.metricas?.vendas || 0)}</div><div class="m-lbl">Vendas</div></div>
+          <div class="m"><div class="m-val">${fmtNumHist(p.metricas?.pecas || 0)}</div><div class="m-lbl">Peças</div></div>
+          <div class="m"><div class="m-val gold">${fmtBRLHist(p.metricas?.receita || 0)}</div><div class="m-lbl">Receita</div></div>
+          <div class="m"><div class="m-val">${fmtBRLHist(p.metricas?.ticketMedio || 0)}</div><div class="m-lbl">TM</div></div>
+          <div class="m"><div class="m-val">${(p.metricas?.pa || 0).toFixed(2)}</div><div class="m-lbl">PA</div></div>
+        </div>
+      </div>
+      <div class="tags">
+        <div class="tag-anom ${tag}">${tagTxt}</div>
+        <div class="tag-author">${valid}</div>
+        <button class="delete-btn" data-del-id="${escapeHtml(p.id)}">× Remover</button>
+      </div>
+    </div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+
+  // Liga botões de deletar
+  container.querySelectorAll('[data-del-id]').forEach(btn => {
+    btn.addEventListener('click', () => deletarProcessamento(btn.dataset.delId));
+  });
+}
+
+function atualizaBadgeHistorico() {
+  const badge = document.getElementById('hist-badge');
+  if (!badge) return;
+  const n = SYNC_STATE.historico.length;
+  if (n > 0) {
+    badge.style.display = 'inline-block';
+    badge.textContent = n;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// === Seleção de perfil + período ===
 const MONTH_NAMES_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const PERIOD = (() => {
   const now = new Date();
@@ -1504,6 +2078,7 @@ function shiftPeriod(delta) {
   while (PERIOD.month < 0) { PERIOD.month += 12; PERIOD.year--; }
   while (PERIOD.month > 11) { PERIOD.month -= 12; PERIOD.year++; }
   renderPeriod();
+  if (typeof STATE !== 'undefined' && STATE && STATE.vendas) renderAll();
 }
 
 const BRAND_NAMES = {
@@ -1515,20 +2090,25 @@ let CURRENT_BRAND = null;
 function enterApp(brand) {
   if (!BRAND_NAMES[brand]) return;
   CURRENT_BRAND = brand;
+  try { localStorage.setItem(PROFILE_KEY, brand); } catch (e) {}
   document.getElementById('hub-screen').style.display = 'none';
   document.getElementById('app-screen').style.display = 'block';
   document.getElementById('period-picker').classList.add('show');
   document.getElementById('btn-hub-back').classList.add('show');
   document.getElementById('active-profile').classList.add('show');
   document.getElementById('ap-name').textContent = BRAND_NAMES[brand];
+  document.getElementById('sync-indicator').classList.add('show');
   renderPeriod();
+  startHistoricoListener();
   window.scrollTo({top:0});
 }
 function backToHub() {
   CURRENT_BRAND = null;
+  stopHistoricoListener();
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('hub-screen').style.display = 'flex';
   document.getElementById('active-profile').classList.remove('show');
+  document.getElementById('sync-indicator').classList.remove('show');
   window.scrollTo({top:0});
 }
 
@@ -1542,6 +2122,70 @@ document.querySelectorAll('.hub-card').forEach(card => {
 document.getElementById('btn-hub-back').addEventListener('click', backToHub);
 document.getElementById('pp-prev').addEventListener('click', () => shiftPeriod(-1));
 document.getElementById('pp-next').addEventListener('click', () => shiftPeriod(1));
+
+// === Popover de seleção de mês/ano ===
+let popoverYear = PERIOD.year;
+const popover = document.getElementById('period-popover');
+const today = new Date();
+
+function renderPopover() {
+  document.getElementById('pop-year').textContent = popoverYear;
+  document.querySelectorAll('.pop-month').forEach(btn => {
+    const m = parseInt(btn.dataset.month);
+    btn.classList.toggle('active', m === PERIOD.month && popoverYear === PERIOD.year);
+    btn.classList.toggle('current', m === today.getMonth() && popoverYear === today.getFullYear() && !(m === PERIOD.month && popoverYear === PERIOD.year));
+  });
+}
+function openPopover() {
+  popoverYear = PERIOD.year;
+  renderPopover();
+  popover.classList.add('show');
+}
+function closePopover() {
+  popover.classList.remove('show');
+}
+document.getElementById('pp-display').addEventListener('click', e => {
+  e.stopPropagation();
+  if (popover.classList.contains('show')) closePopover();
+  else openPopover();
+});
+document.getElementById('pop-year-prev').addEventListener('click', () => {
+  popoverYear--;
+  renderPopover();
+});
+document.getElementById('pop-year-next').addEventListener('click', () => {
+  popoverYear++;
+  renderPopover();
+});
+document.querySelectorAll('.pop-month').forEach(btn => {
+  btn.addEventListener('click', () => {
+    PERIOD.month = parseInt(btn.dataset.month);
+    PERIOD.year = popoverYear;
+    renderPeriod();
+    // Se já tem arquivo processado, atualiza nomes dos downloads
+    if (STATE && STATE.vendas) renderAll();
+    closePopover();
+  });
+});
+// Fecha popover ao clicar fora
+document.addEventListener('click', e => {
+  if (!e.target.closest('#period-picker')) closePopover();
+});
+// Fecha popover com Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePopover();
+});
+
+// Auto-entrar se perfil já foi salvo (pula o hub)
+(function autoEnter() {
+  try {
+    const saved = localStorage.getItem(PROFILE_KEY);
+    if (saved && BRAND_NAMES[saved]) {
+      // Pequeno delay pra DOM estabilizar e Firebase carregar
+      setTimeout(() => enterApp(saved), 50);
+    }
+  } catch (e) {}
+})();
 </script>
 
 <script>
@@ -2236,6 +2880,9 @@ async function handleFile(file) {
     showScreen('results');
     window.scrollTo({top:0, behavior:'smooth'});
 
+    // Auto-save no Firestore (compartilhado entre Loretto e Ávia)
+    salvarProcessamentoNoFirestore();
+
   } catch (e) {
     console.error(e);
     showScreen('upload');
@@ -2640,7 +3287,8 @@ function escapeHtml(s) {
 // =========================================================================
 const dropzone = $('dropzone');
 const fileInput = $('file-input');
-dropzone.addEventListener('click', e => { if (e.target.tagName!=='INPUT') fileInput.click(); });
+// O label nativo já dispara click no input filho — sem listener manual aqui pra
+// evitar duplo trigger (que causava "abrir e fechar" o diálogo).
 fileInput.addEventListener('change', e => {
   if (e.target.files && e.target.files[0]) {
     const file = e.target.files[0];
