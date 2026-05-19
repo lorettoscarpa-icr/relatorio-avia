@@ -4069,7 +4069,7 @@ function renderConciliacao() {
 
 function abrirView(name) {
   $$('.topnav button').forEach(x => x.classList.remove('active'));
-  const btn = $$('.topnav button').find(b => b.dataset.view === name);
+  const btn = Array.from($$('.topnav button')).find(b => b.dataset.view === name);
   if (btn) btn.classList.add('active');
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
   window.scrollTo({top: $('topnav').offsetTop + $('topnav').offsetHeight, behavior: 'smooth'});
