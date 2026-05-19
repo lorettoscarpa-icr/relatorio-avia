@@ -1606,6 +1606,175 @@ footer {
   .conc-header { flex-direction: column; }
   .conc-sources { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
 }
+
+/* Banner de aviso de descasamento de período */
+.conc-warn-banner {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, rgba(212,165,90,0.12), rgba(212,165,90,0.04));
+  border: 1px solid rgba(212,165,90,0.3);
+  border-left: 4px solid #d4a55a;
+  border-radius: 3px;
+}
+.conc-warn-icon {
+  font-size: 22px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+.conc-warn-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #d4a55a;
+  margin-bottom: 4px;
+}
+.conc-warn-sub {
+  font-size: 13px;
+  color: var(--text);
+  opacity: 0.9;
+  line-height: 1.45;
+}
+
+/* Toggle de filtro */
+.conc-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  background: rgba(0,0,0,0.18);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.conc-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+}
+.conc-toggle-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.conc-toggle-info {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Card de erro de digitação (tolerância de centavos) */
+.centavos-card {
+  border-left: 3px solid #d4a55a;
+  background: linear-gradient(135deg, rgba(212,165,90,0.05), rgba(212,165,90,0.02));
+}
+.centavos-card .card-head h3 {
+  color: #d4a55a;
+}
+
+/* Banner wizard (passos 2 e 3) */
+.wizard-banner {
+  background: linear-gradient(135deg, rgba(201,169,80,0.15), rgba(74,92,42,0.08));
+  border-bottom: 1px solid rgba(201,169,80,0.3);
+  border-top: 1px solid rgba(201,169,80,0.18);
+  padding: 14px 60px;
+}
+.wizard-content {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.wizard-info {
+  flex: 1;
+  min-width: 280px;
+}
+.wizard-step-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.wizard-step-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.wizard-step-sub {
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.9;
+}
+.wizard-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wizard-dropzone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px dashed rgba(201,169,80,0.45);
+  border-radius: 3px;
+  background: rgba(201,169,80,0.06);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--gold);
+  transition: all 0.15s ease;
+  position: relative;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.4px;
+}
+.wizard-dropzone:hover, .wizard-dropzone.dragover {
+  background: rgba(201,169,80,0.12);
+  border-color: var(--gold);
+}
+.wizard-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wizard-skip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 9px 16px;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+.wizard-skip:hover {
+  color: var(--text);
+  border-color: rgba(255,255,255,0.2);
+}
+
+@media (max-width: 720px) {
+  .wizard-banner { padding: 14px 20px; }
+  .wizard-content { flex-direction: column; align-items: flex-start; }
+  .wizard-actions { width: 100%; }
+  .wizard-dropzone { flex: 1; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -1706,6 +1875,24 @@ footer {
   <button data-view="historico">Histórico <span class="badge gold-badge" id="hist-badge" style="display:none;">0</span></button>
 </nav>
 
+<!-- BANNER WIZARD (aparece após Kigi processado, guiando passos 2 e 3) -->
+<div class="wizard-banner" id="wizard-banner" style="display:none;">
+  <div class="wizard-content">
+    <div class="wizard-info">
+      <div class="wizard-step-num" id="wizard-step-num">Passo 2 de 3</div>
+      <div class="wizard-step-title" id="wizard-step-title">Adicione o relatório Stone (cartão)</div>
+      <div class="wizard-step-sub" id="wizard-step-sub">Para liberar a Conciliação cruzando recebimentos da maquininha</div>
+    </div>
+    <div class="wizard-actions">
+      <label class="wizard-dropzone" id="wizard-dropzone" tabindex="0">
+        <span class="wizard-dz-text">Arraste ou clique</span>
+        <input type="file" id="wizard-input" accept=".xlsx,.xls">
+      </label>
+      <button class="wizard-skip" id="btn-wizard-pular">Pular esta etapa</button>
+    </div>
+  </div>
+</div>
+
 <main>
   <!-- HERO + UPLOAD -->
   <section id="upload-screen">
@@ -1728,11 +1915,11 @@ footer {
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <h3>Arraste os arquivos aqui</h3>
-        <p>ou clique para selecionar (pode subir Kigi, Stone e Sicoob juntos)</p>
-        <span class="browse">Escolher arquivos</span>
+        <h3>Passo 1 de 3 — Envie o relatório do Kigi</h3>
+        <p>Arraste o arquivo aqui ou clique para selecionar</p>
+        <span class="browse">Escolher arquivo</span>
         <input type="file" id="file-input" accept=".xlsx,.xls" multiple>
-        <div class="dropzone-hint">Kigi (vendas) · Stone (cartão) · Sicoob (PIX)</div>
+        <div class="dropzone-hint">Vendas e Pagamentos · exportado do Kigi</div>
       </div>
       <div id="upload-status" style="margin-top:18px;"></div>
       <div id="upload-alerts" style="margin-top:24px;"></div>
@@ -2720,42 +2907,76 @@ function normalizarBandeiraKigi(b) {
   return s;
 }
 
+// Helper: delta absoluto em dias entre duas datas (Date objects), ignorando hora
+function deltaDias(d1, d2) {
+  if (!d1 || !d2) return 9999;
+  const a = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
+  const b = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
+  return Math.abs((a - b) / 86400000);
+}
+
 function conciliarPIX(vendas, sicoobTrans) {
-  // PIX esperados das vendas Kigi (só vendas positivas, ignora devoluções)
+  // PIX esperados das vendas Kigi (só positivas)
   const pixEsperados = [];
   for (const v of vendas) {
     if (v.total <= 0) continue;
-    for (const p of (v.pgtos || [])) {
-      const tipo = String(p.tipo || '').toLowerCase();
-      if (tipo === 'pix') {
+    const dataVenda = parseDataKigi(v.data);
+    for (const b of (v.pgto_blocos || [])) {
+      const tipo = String(b.tipo || '').toLowerCase();
+      if (tipo.indexOf('pix') === 0) {
         pixEsperados.push({
-          venda: v, pgto: p, valor: p.valor_total,
-          matched: false, matchedWith: null
+          venda: v, pgto: b, tipoOrig: b.tipo, dataVenda,
+          valor: b.valor, matched: false, matchedWith: null, tolerancia: 0
         });
       }
     }
   }
-  // Ordena por data da venda (string DD/MM/YYYY) — primeiros casam primeiro
-  pixEsperados.sort((a,b) => {
-    const da = parseDataKigi(a.venda.data); const db = parseDataKigi(b.venda.data);
-    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
-  });
 
-  // Match por valor exato (±0.01)
-  for (const pe of pixEsperados) {
-    for (const st of sicoobTrans) {
-      if (st.matched) continue;
-      if (Math.abs(st.valor - pe.valor) < 0.01) {
-        pe.matched = true; pe.matchedWith = st;
-        st.matched = true; st.matchedWith = pe;
-        break;
+  // Passadas 1-4: match exato cronológico
+  for (const maxDias of [0, 1, 2, 9999]) {
+    for (const pe of pixEsperados) {
+      if (pe.matched) continue;
+      let melhor = null; let melhorDelta = 9999;
+      for (const st of sicoobTrans) {
+        if (st.matched) continue;
+        if (Math.abs(st.valor - pe.valor) >= 0.01) continue;
+        const d = deltaDias(pe.dataVenda, st.data);
+        if (d > maxDias) continue;
+        if (d < melhorDelta) { melhor = st; melhorDelta = d; }
+      }
+      if (melhor) {
+        pe.matched = true; pe.matchedWith = melhor; pe.deltaDias = melhorDelta;
+        melhor.matched = true; melhor.matchedWith = pe;
+      }
+    }
+  }
+
+  // Passada 5: tolerância de centavos (R$ 0,01 < diff <= R$ 0,10) — possível erro de digitação
+  for (const maxDias of [0, 1, 2]) {
+    for (const pe of pixEsperados) {
+      if (pe.matched) continue;
+      let melhor = null; let melhorDelta = 9999;
+      for (const st of sicoobTrans) {
+        if (st.matched) continue;
+        const diff = Math.abs(st.valor - pe.valor);
+        if (diff < 0.01 || diff > 0.10) continue;
+        const d = deltaDias(pe.dataVenda, st.data);
+        if (d > maxDias) continue;
+        if (d < melhorDelta) { melhor = st; melhorDelta = d; }
+      }
+      if (melhor) {
+        pe.matched = true; pe.matchedWith = melhor; pe.deltaDias = melhorDelta;
+        pe.tolerancia = Math.abs(melhor.valor - pe.valor);
+        melhor.matched = true; melhor.matchedWith = pe;
+        melhor.tolerancia = pe.tolerancia;
       }
     }
   }
 
   return {
     esperados: pixEsperados,
-    bateu: pixEsperados.filter(p => p.matched),
+    bateu: pixEsperados.filter(p => p.matched && !p.tolerancia),
+    centavos: pixEsperados.filter(p => p.matched && p.tolerancia),
     naoBateu: pixEsperados.filter(p => !p.matched),
     semVenda: sicoobTrans.filter(s => !s.matched)
   };
@@ -2765,43 +2986,96 @@ function conciliarCartao(vendas, stoneTrans) {
   const cartaoEsperados = [];
   for (const v of vendas) {
     if (v.total <= 0) continue;
-    for (const p of (v.pgtos || [])) {
-      const tipo = String(p.tipo || '').toLowerCase();
-      if (tipo.indexOf('cart') !== -1) {
-        cartaoEsperados.push({
-          venda: v, pgto: p, valor: p.valor_total,
-          parcelas: p.parcelas || 1, bandeira: p.bandeira,
-          tipoCartao: p.tipo, isCredito: tipo.indexOf('crédito') !== -1 || tipo.indexOf('credito') !== -1,
-          matched: false, matchedWith: null
-        });
+    const dataVenda = parseDataKigi(v.data);
+
+    const grupos = new Map();
+    for (const b of (v.pgto_blocos || [])) {
+      const t = String(b.tipo || '');
+      let isCredito = null;
+      if (t === 'Cartão' || t === 'Cartão de Crédito') isCredito = true;
+      else if (t === 'Cartão de Débito') isCredito = false;
+      else continue;
+
+      const key = (isCredito ? 'C' : 'D') + '|' + (b.bandeira || '?');
+      if (!grupos.has(key)) {
+        grupos.set(key, {valor:0, parcelas:0, bandeira:b.bandeira, isCredito});
+      }
+      const g = grupos.get(key);
+      g.valor += b.valor;
+      g.parcelas += 1;
+    }
+
+    for (const g of grupos.values()) {
+      cartaoEsperados.push({
+        venda: v, dataVenda,
+        valor: g.valor,
+        parcelas: g.isCredito ? g.parcelas : 1,
+        bandeira: g.bandeira,
+        isCredito: g.isCredito,
+        tipoCartao: g.isCredito ? 'Cartão de Crédito' : 'Cartão de Débito',
+        matched: false, matchedWith: null, tolerancia: 0
+      });
+    }
+  }
+
+  // Passadas 1-4: match exato cronológico
+  for (const maxDias of [0, 1, 2, 9999]) {
+    for (const ce of cartaoEsperados) {
+      if (ce.matched) continue;
+      let melhor = null; let melhorDelta = 9999;
+      for (const st of stoneTrans) {
+        if (st.matched) continue;
+        if (Math.abs(st.valor - ce.valor) > 0.01) continue;
+        const isStoneCredito = st.produto === 'Credito';
+        const isStoneDebito = st.produto === 'Debito' || st.produto === 'Debito Pre-pago';
+        if (ce.isCredito && !isStoneCredito) continue;
+        if (!ce.isCredito && !isStoneDebito) continue;
+        if (ce.bandeira && normalizarBandeiraKigi(ce.bandeira) !== normalizarBandeiraStone(st.bandeira)) continue;
+        if (ce.isCredito && ce.parcelas !== st.parcelas) continue;
+        const d = deltaDias(ce.dataVenda, st.data);
+        if (d > maxDias) continue;
+        if (d < melhorDelta) { melhor = st; melhorDelta = d; }
+      }
+      if (melhor) {
+        ce.matched = true; ce.matchedWith = melhor; ce.deltaDias = melhorDelta;
+        melhor.matched = true; melhor.matchedWith = ce;
       }
     }
   }
-  cartaoEsperados.sort((a,b) => {
-    const da = parseDataKigi(a.venda.data); const db = parseDataKigi(b.venda.data);
-    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
-  });
 
-  // Match: valor + bandeira + tipo (crédito/débito) + parcelas (pra crédito)
-  for (const ce of cartaoEsperados) {
-    for (const st of stoneTrans) {
-      if (st.matched) continue;
-      if (Math.abs(st.valor - ce.valor) > 0.01) continue;
-      const isStoneCredito = st.produto === 'Credito';
-      const isStoneDebito = st.produto === 'Debito' || st.produto === 'Debito Pre-pago';
-      if (ce.isCredito && !isStoneCredito) continue;
-      if (!ce.isCredito && !isStoneDebito) continue;
-      if (ce.bandeira && normalizarBandeiraKigi(ce.bandeira) !== normalizarBandeiraStone(st.bandeira)) continue;
-      if (ce.isCredito && ce.parcelas !== st.parcelas) continue;
-      ce.matched = true; ce.matchedWith = st;
-      st.matched = true; st.matchedWith = ce;
-      break;
+  // Passada 5: tolerância de centavos (R$ 0,01 < diff <= R$ 0,10)
+  // Mantém TODOS os outros critérios (tipo, bandeira, parcelas) — só o valor pode diferir em centavos
+  for (const maxDias of [0, 1, 2]) {
+    for (const ce of cartaoEsperados) {
+      if (ce.matched) continue;
+      let melhor = null; let melhorDelta = 9999;
+      for (const st of stoneTrans) {
+        if (st.matched) continue;
+        const diff = Math.abs(st.valor - ce.valor);
+        if (diff < 0.01 || diff > 0.10) continue;
+        const isStoneCredito = st.produto === 'Credito';
+        const isStoneDebito = st.produto === 'Debito' || st.produto === 'Debito Pre-pago';
+        if (ce.isCredito && !isStoneCredito) continue;
+        if (!ce.isCredito && !isStoneDebito) continue;
+        if (ce.bandeira && normalizarBandeiraKigi(ce.bandeira) !== normalizarBandeiraStone(st.bandeira)) continue;
+        if (ce.isCredito && ce.parcelas !== st.parcelas) continue;
+        const d = deltaDias(ce.dataVenda, st.data);
+        if (d > maxDias) continue;
+        if (d < melhorDelta) { melhor = st; melhorDelta = d; }
+      }
+      if (melhor) {
+        ce.matched = true; ce.matchedWith = melhor; ce.deltaDias = melhorDelta;
+        ce.tolerancia = Math.abs(melhor.valor - ce.valor);
+        melhor.matched = true; melhor.matchedWith = ce;
+        melhor.tolerancia = ce.tolerancia;
+      }
     }
   }
 
   return {
     esperados: cartaoEsperados,
-    bateu: cartaoEsperados.filter(c => c.matched),
+    bateu: cartaoEsperados.filter(c => c.matched && !c.tolerancia),
+    centavos: cartaoEsperados.filter(c => c.matched && c.tolerancia),
     naoBateu: cartaoEsperados.filter(c => !c.matched),
     semVenda: stoneTrans.filter(s => !s.matched)
   };
@@ -3200,7 +3474,7 @@ function downloadBlob(content, filename, mime) {
 // =========================================================================
 // STATE & RENDER
 // =========================================================================
-let STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null };
+let STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null, filtrarForaPeriodo:true, stonePulado:false, sicoobPulado:false };
 
 function showScreen(name) {
   $('upload-screen').style.display = (name==='upload') ? 'block' : 'none';
@@ -3209,6 +3483,12 @@ function showScreen(name) {
   $('topnav').classList.toggle('show', name==='results');
   $('file-chip').classList.toggle('show', name==='results');
   $('btn-new').classList.toggle('hidden', name!=='results');
+  // Banner wizard só aparece em results, e só se ainda há passos a completar
+  const wb = $('wizard-banner');
+  if (wb) {
+    if (name !== 'results') { wb.style.display = 'none'; }
+    else { atualizarWizardBanner(); }
+  }
 }
 
 function setProgress(pct, step) {
@@ -3366,6 +3646,7 @@ async function processarKigi(rows, fileName, temConciliacao) {
     renderAll();
     showScreen('results');
     window.scrollTo({top:0, behavior:'smooth'});
+    atualizarWizardBanner();
 
     salvarProcessamentoNoFirestore();
   } catch (e) {
@@ -3380,11 +3661,80 @@ function rodarConciliacao() {
   const pix = STATE.sicoob ? conciliarPIX(STATE.vendas, STATE.sicoob) : null;
   const cartao = STATE.stone ? conciliarCartao(STATE.vendas, STATE.stone) : null;
 
+  // Calcula períodos de cada arquivo (min/max das datas)
+  const periodos = { kigi: null, stone: null, sicoob: null };
+  if (STATE.vendas && STATE.vendas.length) {
+    let min = null, max = null;
+    for (const v of STATE.vendas) {
+      const d = parseDataKigi(v.data);
+      if (!d) continue;
+      if (!min || d < min) min = d;
+      if (!max || d > max) max = d;
+    }
+    if (min) periodos.kigi = {min, max};
+  }
+  if (STATE.stone && STATE.stone.length) {
+    let min = STATE.stone[0].data, max = STATE.stone[0].data;
+    for (const t of STATE.stone) {
+      if (t.data < min) min = t.data;
+      if (t.data > max) max = t.data;
+    }
+    periodos.stone = {min, max};
+  }
+  if (STATE.sicoob && STATE.sicoob.length) {
+    let min = STATE.sicoob[0].data, max = STATE.sicoob[0].data;
+    for (const t of STATE.sicoob) {
+      if (t.data < min) min = t.data;
+      if (t.data > max) max = t.data;
+    }
+    periodos.sicoob = {min, max};
+  }
+
+  // Detecta descasamento (diferença > 0 dias entre máximos)
+  let descasamento = null;
+  if (periodos.kigi && (periodos.stone || periodos.sicoob)) {
+    const maxes = [];
+    if (periodos.kigi) maxes.push({nome:'Kigi', data: periodos.kigi.max});
+    if (periodos.stone) maxes.push({nome:'Stone', data: periodos.stone.max});
+    if (periodos.sicoob) maxes.push({nome:'Sicoob', data: periodos.sicoob.max});
+    const datasMs = maxes.map(m => new Date(m.data.getFullYear(), m.data.getMonth(), m.data.getDate()).getTime());
+    const diff = Math.max(...datasMs) - Math.min(...datasMs);
+    if (diff > 0) descasamento = { maxes, diasDiff: Math.round(diff / 86400000) };
+  }
+
   const totalPendencias =
     (pix ? pix.naoBateu.length + pix.semVenda.length : 0) +
     (cartao ? cartao.naoBateu.length + cartao.semVenda.length : 0);
 
-  STATE.conciliacao = { pix, cartao, totalPendencias };
+  STATE.conciliacao = { pix, cartao, totalPendencias, periodos, descasamento };
+}
+
+// Verifica se uma data Date object cai DENTRO do período comum aos 3 arquivos
+function dataDentroDoPeriodoComum(data) {
+  if (!data || !STATE.conciliacao) return true;
+  const p = STATE.conciliacao.periodos;
+  // Considera só o dia (zera hora)
+  const d = new Date(data.getFullYear(), data.getMonth(), data.getDate()).getTime();
+  if (p.kigi) {
+    const kmax = new Date(p.kigi.max.getFullYear(), p.kigi.max.getMonth(), p.kigi.max.getDate()).getTime();
+    const kmin = new Date(p.kigi.min.getFullYear(), p.kigi.min.getMonth(), p.kigi.min.getDate()).getTime();
+    if (d < kmin || d > kmax) return false;
+  }
+  return true;
+}
+
+// Verifica se uma data está dentro de um período (compara apenas o dia)
+function dentroPeriodo(data, periodo) {
+  if (!data || !periodo) return true;
+  const d = new Date(data.getFullYear(), data.getMonth(), data.getDate()).getTime();
+  const min = new Date(periodo.min.getFullYear(), periodo.min.getMonth(), periodo.min.getDate()).getTime();
+  const max = new Date(periodo.max.getFullYear(), periodo.max.getMonth(), periodo.max.getDate()).getTime();
+  return d >= min && d <= max;
+}
+function fmtData(d) {
+  if (!d) return '?';
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 }
 
 function renderConciliacao() {
@@ -3393,43 +3743,88 @@ function renderConciliacao() {
     return;
   }
   const c = STATE.conciliacao;
+  const filtrar = !!STATE.filtrarForaPeriodo;
 
-  // Sumário
-  const pixOk = c.pix ? c.pix.bateu.length : 0;
-  const pixNok = c.pix ? c.pix.naoBateu.length : 0;
-  const pixSemV = c.pix ? c.pix.semVenda.length : 0;
-  const cartOk = c.cartao ? c.cartao.bateu.length : 0;
-  const cartNok = c.cartao ? c.cartao.naoBateu.length : 0;
-  const cartSemV = c.cartao ? c.cartao.semVenda.length : 0;
+  // Aplica filtro: separa pendências "dentro" das "fora" do período comum
+  // Regras:
+  //   PIX Kigi sem rec → considerar se data da venda Kigi está dentro do período Sicoob
+  //   PIX Sicoob sem venda → considerar se data Sicoob está dentro do período Kigi
+  //   Cartão Kigi sem rec → considerar se data Kigi está dentro do período Stone
+  //   Stone sem venda Kigi → considerar se data Stone está dentro do período Kigi
+  const pixNok_in = [], pixNok_out = [];
+  const pixSemV_in = [], pixSemV_out = [];
+  const cartNok_in = [], cartNok_out = [];
+  const cartSemV_in = [], cartSemV_out = [];
+  const centavos_in = [], centavos_out = [];
 
-  const pixOkVal = c.pix ? c.pix.bateu.reduce((s,x)=>s+x.valor,0) : 0;
-  const pixNokVal = c.pix ? c.pix.naoBateu.reduce((s,x)=>s+x.valor,0) : 0;
-  const pixSemVal = c.pix ? c.pix.semVenda.reduce((s,x)=>s+x.valor,0) : 0;
-  const cartOkVal = c.cartao ? c.cartao.bateu.reduce((s,x)=>s+x.valor,0) : 0;
-  const cartNokVal = c.cartao ? c.cartao.naoBateu.reduce((s,x)=>s+x.valor,0) : 0;
-  const cartSemVal = c.cartao ? c.cartao.semVenda.reduce((s,x)=>s+x.valor,0) : 0;
-
-  // Por vendedora — agrega pendências
-  const porVend = new Map();
   if (c.pix) {
     for (const pe of c.pix.naoBateu) {
-      const v = (pe.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
-      if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
-      porVend.get(v).qtPix++;
-      porVend.get(v).valPix += pe.valor;
+      const d = parseDataKigi(pe.venda.data);
+      (dentroPeriodo(d, c.periodos.sicoob) ? pixNok_in : pixNok_out).push(pe);
+    }
+    for (const st of c.pix.semVenda) {
+      (dentroPeriodo(st.data, c.periodos.kigi) ? pixSemV_in : pixSemV_out).push(st);
+    }
+    for (const pe of (c.pix.centavos || [])) {
+      const d = parseDataKigi(pe.venda.data);
+      (dentroPeriodo(d, c.periodos.sicoob) ? centavos_in : centavos_out).push({tipo:'pix', kigi:pe, banco:pe.matchedWith});
     }
   }
   if (c.cartao) {
     for (const ce of c.cartao.naoBateu) {
-      const v = (ce.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
-      if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
-      porVend.get(v).qtCart++;
-      porVend.get(v).valCart += ce.valor;
+      const d = parseDataKigi(ce.venda.data);
+      (dentroPeriodo(d, c.periodos.stone) ? cartNok_in : cartNok_out).push(ce);
     }
+    for (const st of c.cartao.semVenda) {
+      (dentroPeriodo(st.data, c.periodos.kigi) ? cartSemV_in : cartSemV_out).push(st);
+    }
+    for (const ce of (c.cartao.centavos || [])) {
+      const d = parseDataKigi(ce.venda.data);
+      (dentroPeriodo(d, c.periodos.stone) ? centavos_in : centavos_out).push({tipo:'cartao', kigi:ce, banco:ce.matchedWith});
+    }
+  }
+
+  // Listas a renderizar (dependem do filtro)
+  const pixNok_show = filtrar ? pixNok_in : [...pixNok_in, ...pixNok_out];
+  const pixSemV_show = filtrar ? pixSemV_in : [...pixSemV_in, ...pixSemV_out];
+  const cartNok_show = filtrar ? cartNok_in : [...cartNok_in, ...cartNok_out];
+  const cartSemV_show = filtrar ? cartSemV_in : [...cartSemV_in, ...cartSemV_out];
+  const centavos_show = filtrar ? centavos_in : [...centavos_in, ...centavos_out];
+  const totalOcultas = pixNok_out.length + pixSemV_out.length + cartNok_out.length + cartSemV_out.length + centavos_out.length;
+
+  // Conciliados (sempre 100% — não tem ocultos)
+  const pixOk = c.pix ? c.pix.bateu.length : 0;
+  const cartOk = c.cartao ? c.cartao.bateu.length : 0;
+  const pixOkVal = c.pix ? c.pix.bateu.reduce((s,x)=>s+x.valor,0) : 0;
+  const cartOkVal = c.cartao ? c.cartao.bateu.reduce((s,x)=>s+x.valor,0) : 0;
+
+  // Pendências (filtradas ou completas)
+  const pixNok = pixNok_show.length;
+  const pixSemV = pixSemV_show.length;
+  const cartNok = cartNok_show.length;
+  const cartSemV = cartSemV_show.length;
+  const pixNokVal = pixNok_show.reduce((s,x)=>s+x.valor,0);
+  const pixSemVal = pixSemV_show.reduce((s,x)=>s+x.valor,0);
+  const cartNokVal = cartNok_show.reduce((s,x)=>s+x.valor,0);
+  const cartSemVal = cartSemV_show.reduce((s,x)=>s+x.valor,0);
+  const totalPendShow = pixNok + pixSemV + cartNok + cartSemV;
+
+  // Por vendedora — agrega só pendências mostradas
+  const porVend = new Map();
+  for (const pe of pixNok_show) {
+    const v = (pe.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
+    if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
+    porVend.get(v).qtPix++;
+    porVend.get(v).valPix += pe.valor;
+  }
+  for (const ce of cartNok_show) {
+    const v = (ce.venda.vendedor || '— sem vendedor —').trim() || '— sem vendedor —';
+    if (!porVend.has(v)) porVend.set(v, {qtPix:0, valPix:0, qtCart:0, valCart:0});
+    porVend.get(v).qtCart++;
+    porVend.get(v).valCart += ce.valor;
   }
   const vendArr = [...porVend.entries()].sort((a,b) => (b[1].valPix+b[1].valCart)-(a[1].valPix+a[1].valCart));
 
-  // Detalhes de cada caso
   function rowKigiSemRec(pe, tipo) {
     const extras = tipo === 'cartao'
       ? ` · ${pe.bandeira || '—'} ${pe.isCredito ? pe.parcelas + 'x' : 'débito'}`
@@ -3461,17 +3856,49 @@ function renderConciliacao() {
     }
   }
 
+  // Banner de descasamento (se houver)
+  let bannerDescasamento = '';
+  if (c.descasamento) {
+    const lista = c.descasamento.maxes.map(m => `<strong>${m.nome}</strong> até ${fmtData(m.data)}`).join(' · ');
+    bannerDescasamento = `
+      <div class="conc-warn-banner">
+        <div class="conc-warn-icon">⚠️</div>
+        <div>
+          <div class="conc-warn-title">Períodos dos arquivos não batem (diferença de ${c.descasamento.diasDiff} dia${c.descasamento.diasDiff > 1 ? 's' : ''})</div>
+          <div class="conc-warn-sub">${lista}</div>
+          <div class="conc-warn-sub" style="margin-top:6px;">${totalOcultas > 0 ? `<strong>${totalOcultas} pendência${totalOcultas>1?'s':''}</strong> ${totalOcultas>1?'são':'é'} de dias fora do período comum e ${filtrar ? 'estão ocultas (toggle abaixo)' : 'estão sendo mostradas'}.` : 'Sem pendências fora do período comum.'}</div>
+        </div>
+      </div>`;
+  }
+
+  // Toggle (só aparece se houver pendências fora de período)
+  let toggleFiltro = '';
+  if (totalOcultas > 0) {
+    toggleFiltro = `
+      <div class="conc-toggle">
+        <label class="conc-toggle-label">
+          <input type="checkbox" id="toggle-filtrar-periodo" ${filtrar ? 'checked' : ''}>
+          <span>Esconder pendências fora do período comum</span>
+        </label>
+        <span class="conc-toggle-info">${filtrar ? totalOcultas + ' ocultas' : 'mostrando todas'}</span>
+      </div>`;
+  }
+
   const html = `
     <div class="conc-header">
       <div>
         <h2>Conciliação Financeira</h2>
-        <p class="conc-sub">Cruzamento entre vendas registradas no Kigi e os recebimentos efetivos (PIX Sicoob + cartão Stone). ${c.totalPendencias === 0 ? 'Tudo bate ✓' : c.totalPendencias + ' pendências encontradas.'}</p>
+        <p class="conc-sub">Cruzamento entre vendas registradas no Kigi e os recebimentos efetivos (PIX Sicoob + cartão Stone). ${totalPendShow === 0 ? 'Tudo bate ✓' : totalPendShow + ' pendência' + (totalPendShow>1?'s':'') + ' encontrada' + (totalPendShow>1?'s':'') + '.'}</p>
       </div>
       <div class="conc-sources">
-        ${STATE.sicoob ? `<span class="conc-chip ok">PIX Sicoob · ${STATE.sicoob.length} transações</span>` : `<span class="conc-chip miss">Falta extrato PIX (Sicoob)</span>`}
-        ${STATE.stone ? `<span class="conc-chip ok">Cartão Stone · ${STATE.stone.length} transações</span>` : `<span class="conc-chip miss">Falta relatório Stone</span>`}
+        ${STATE.sicoob ? `<span class="conc-chip ok">PIX Sicoob · ${STATE.sicoob.length} trans${c.periodos.sicoob ? ' · até ' + fmtData(c.periodos.sicoob.max) : ''}</span>` : `<span class="conc-chip miss">Falta extrato PIX (Sicoob)</span>`}
+        ${STATE.stone ? `<span class="conc-chip ok">Cartão Stone · ${STATE.stone.length} trans${c.periodos.stone ? ' · até ' + fmtData(c.periodos.stone.max) : ''}</span>` : `<span class="conc-chip miss">Falta relatório Stone</span>`}
+        ${c.periodos.kigi ? `<span class="conc-chip ok">Kigi · até ${fmtData(c.periodos.kigi.max)}</span>` : ''}
       </div>
     </div>
+
+    ${bannerDescasamento}
+    ${toggleFiltro}
 
     <div class="conc-summary">
       <div class="conc-card ok">
@@ -3517,6 +3944,51 @@ function renderConciliacao() {
       </div>
     </div>` : ''}
 
+    ${centavos_show.length > 0 ? `
+    <div class="card centavos-card" style="margin-top:24px;">
+      <div class="card-head">
+        <h3>🔍 Possível erro de digitação</h3>
+        <span class="head-meta">${centavos_show.length} par${centavos_show.length>1?'es':''} com diferença de até R$ 0,10</span>
+      </div>
+      <div class="table-wrap">
+        <table class="conc-table">
+          <thead><tr>
+            <th>Data venda</th>
+            <th>Nº · Cliente</th>
+            <th>Vendedora</th>
+            <th>Forma</th>
+            <th class="num">Kigi</th>
+            <th class="num">Banco</th>
+            <th class="num">Diferença</th>
+          </tr></thead>
+          <tbody>
+            ${centavos_show.map(p => {
+              const k = p.kigi;
+              const b = p.banco;
+              const dataKigi = k.venda ? k.venda.data : '—';
+              const numero = k.venda ? k.venda.numero : '—';
+              const cliente = k.venda ? (k.venda.cliente || '').slice(0,28) : '—';
+              const vendedora = k.venda ? k.venda.vendedor : '—';
+              const formaExtra = p.tipo === 'cartao'
+                ? (k.bandeira || '—') + ' · ' + (k.isCredito ? k.parcelas + 'x' : 'débito')
+                : '';
+              const diff = b.tolerancia || 0;
+              return `<tr>
+                <td class="text">${escapeHtml(dataKigi)}</td>
+                <td class="text">#${escapeHtml(numero)} · ${escapeHtml(cliente)}</td>
+                <td class="text">${escapeHtml(vendedora)}</td>
+                <td class="text">${p.tipo === 'pix' ? 'PIX' : 'Cartão · ' + formaExtra}</td>
+                <td class="num">${fmtBRL(k.valor)}</td>
+                <td class="num">${fmtBRL(b.valor)}</td>
+                <td class="num"><strong style="color:#d4a55a;">R$ ${diff.toFixed(2).replace('.',',')}</strong></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <p class="conc-foot">🔍 Estes pares têm <strong>tudo igual</strong> (mesma data, mesma bandeira, mesmas parcelas, mesmo tipo) — só o valor difere em centavos. Provável erro de digitação na hora de fechar a venda. <strong>Confira e ajuste o valor no Kigi</strong> — depois o algoritmo casa automaticamente em conciliações futuras.</p>
+    </div>` : ''}
+
     ${(pixNok > 0 || cartNok > 0) ? `
     <div class="card" style="margin-top:24px;">
       <div class="card-head">
@@ -3529,8 +4001,8 @@ function renderConciliacao() {
             <th>Data</th><th>Nº</th><th>Cliente</th><th>Vendedora</th><th>Forma</th><th class="num">Valor</th>
           </tr></thead>
           <tbody>
-            ${c.pix ? c.pix.naoBateu.map(p => rowKigiSemRec(p, 'pix')).join('') : ''}
-            ${c.cartao ? c.cartao.naoBateu.map(p => rowKigiSemRec(p, 'cartao')).join('') : ''}
+            ${pixNok_show.map(p => rowKigiSemRec(p, 'pix')).join('')}
+            ${cartNok_show.map(p => rowKigiSemRec(p, 'cartao')).join('')}
           </tbody>
         </table>
       </div>
@@ -3549,7 +4021,7 @@ function renderConciliacao() {
             <th>Data/Hora</th><th>Pagador</th><th>Instituição</th><th class="num">Valor</th>
           </tr></thead>
           <tbody>
-            ${c.pix.semVenda.map(t => rowRecSemVenda(t, 'pix')).join('')}
+            ${pixSemV_show.map(t => rowRecSemVenda(t, 'pix')).join('')}
           </tbody>
         </table>
       </div>
@@ -3568,22 +4040,31 @@ function renderConciliacao() {
             <th>Data/Hora</th><th>Bandeira</th><th>Tipo</th><th class="num">Valor</th>
           </tr></thead>
           <tbody>
-            ${c.cartao.semVenda.map(t => rowRecSemVenda(t, 'cartao')).join('')}
+            ${cartSemV_show.map(t => rowRecSemVenda(t, 'cartao')).join('')}
           </tbody>
         </table>
       </div>
       <p class="conc-foot">💰 Estes cartões foram aprovados na Stone mas não há venda correspondente no Kigi. Vendedora pode ter esquecido de finalizar a venda no sistema.</p>
     </div>` : ''}
 
-    ${c.totalPendencias === 0 ? `
+    ${totalPendShow === 0 ? `
     <div class="card" style="margin-top:24px; text-align:center; padding:60px 20px;">
       <div style="font-size:48px; margin-bottom:12px;">✓</div>
       <h3 style="color:var(--gold); margin-bottom:8px;">Conciliação perfeita</h3>
-      <p style="color:var(--muted);">Todas as vendas do Kigi têm recebimento correspondente, e todas as entradas no PIX/cartão têm venda registrada.</p>
+      <p style="color:var(--muted);">${filtrar && totalOcultas > 0 ? 'Todas as pendências mostradas estão dentro do período comum. ' + totalOcultas + ' pendência' + (totalOcultas>1?'s estão ocultas':' está oculta') + ' fora do período (desmarque o filtro acima pra ver).' : 'Todas as vendas do Kigi têm recebimento correspondente, e todas as entradas no PIX/cartão têm venda registrada.'}</p>
     </div>` : ''}
   `;
 
   $('conciliacao-content').innerHTML = html;
+
+  // Liga o toggle do filtro
+  const tog = $('toggle-filtrar-periodo');
+  if (tog) {
+    tog.addEventListener('change', e => {
+      STATE.filtrarForaPeriodo = e.target.checked;
+      renderConciliacao();
+    });
+  }
 }
 
 function abrirView(name) {
@@ -3592,6 +4073,113 @@ function abrirView(name) {
   if (btn) btn.classList.add('active');
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
   window.scrollTo({top: $('topnav').offsetTop + $('topnav').offsetHeight, behavior: 'smooth'});
+}
+
+// =========================================================================
+// WIZARD BANNER — guia o usuário pelo passo a passo após processar o Kigi
+// =========================================================================
+function atualizarWizardBanner() {
+  const banner = $('wizard-banner');
+  if (!banner) return;
+  if (!STATE.vendas) { banner.style.display = 'none'; return; }
+
+  // Determina próximo passo (Stone primeiro, depois Sicoob)
+  const precisaStone = !STATE.stone && !STATE.stonePulado;
+  const precisaSicoob = !STATE.sicoob && !STATE.sicoobPulado;
+
+  if (!precisaStone && !precisaSicoob) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  banner.style.display = '';
+
+  // Numeração dinâmica: passo 2 sempre é o primeiro pendente, 3 o segundo
+  let stepNum, stepTitle, stepSub, esperado;
+  if (precisaStone) {
+    stepNum = 'Passo 2 de 3';
+    stepTitle = 'Adicione o relatório Stone (cartão)';
+    stepSub = 'Para conciliar os recebimentos de crédito e débito da maquininha';
+    esperado = 'stone';
+  } else {
+    stepNum = 'Passo 3 de 3';
+    stepTitle = 'Adicione o extrato Sicoob (PIX)';
+    stepSub = 'Para conciliar os PIX recebidos com as vendas registradas';
+    esperado = 'sicoob';
+  }
+  $('wizard-step-num').textContent = stepNum;
+  $('wizard-step-title').textContent = stepTitle;
+  $('wizard-step-sub').textContent = stepSub;
+  $('wizard-dropzone').dataset.esperado = esperado;
+}
+
+function pularPassoWizard() {
+  if (!STATE.stone && !STATE.stonePulado) {
+    STATE.stonePulado = true;
+  } else if (!STATE.sicoob && !STATE.sicoobPulado) {
+    STATE.sicoobPulado = true;
+  }
+  atualizarWizardBanner();
+}
+
+async function handleWizardFile(file) {
+  if (!file) return;
+  if (window.__xlsxFailed || typeof XLSX === 'undefined') {
+    alert('Biblioteca não carregada. Recarregue a página.');
+    return;
+  }
+  try {
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, {type:'array', cellDates:false, cellNF:false});
+    if (!wb.SheetNames.length) { alert('Planilha sem abas.'); return; }
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+    const tipo = detectFileType(rows);
+    const esperado = $('wizard-dropzone').dataset.esperado;
+
+    if (tipo === 'unknown') {
+      alert('Arquivo não reconhecido. Esperado: ' + (esperado === 'stone' ? 'relatório Stone (cartão)' : 'extrato Sicoob (PIX)'));
+      return;
+    }
+    if (tipo === 'kigi') {
+      alert('Este é um arquivo Kigi. O Kigi já foi processado. Recarregue a página se quiser começar de novo.');
+      return;
+    }
+    if (tipo !== esperado) {
+      // Avisa mas permite processar — talvez esteja pulando Stone e subindo Sicoob direto
+      const ok = confirm('Esperava ' + (esperado === 'stone' ? 'relatório Stone' : 'extrato Sicoob') + ' mas você enviou ' + (tipo === 'stone' ? 'relatório Stone' : 'extrato Sicoob') + '. Processar mesmo assim?');
+      if (!ok) return;
+    }
+
+    if (tipo === 'stone') {
+      STATE.stone = parseStone(rows);
+      STATE.stoneFile = file.name;
+      STATE.stonePulado = false;
+    } else if (tipo === 'sicoob') {
+      STATE.sicoob = parseSicoob(rows);
+      STATE.sicoobFile = file.name;
+      STATE.sicoobPulado = false;
+    }
+
+    // Re-roda conciliação se tem pelo menos um (Stone ou Sicoob)
+    if (STATE.vendas && (STATE.stone || STATE.sicoob)) {
+      rodarConciliacao();
+      renderConciliacao();
+      $('nav-conciliacao').style.display = '';
+      if (STATE.conciliacao && STATE.conciliacao.totalPendencias > 0) {
+        $('conc-badge').textContent = STATE.conciliacao.totalPendencias;
+        $('conc-badge').style.display = '';
+      } else {
+        $('conc-badge').style.display = 'none';
+      }
+      abrirView('conciliacao');
+    }
+
+    atualizarWizardBanner();
+  } catch (e) {
+    console.error(e);
+    alert('Erro ao processar: ' + (e.message || e));
+  }
 }
 
 async function handleFile(file) {
@@ -4029,8 +4617,34 @@ dropzone.addEventListener('drop', e => {
   }
 });
 
+// Wizard banner — listeners do passo 2/3
+const wizardInput = $('wizard-input');
+const wizardDropzone = $('wizard-dropzone');
+const wizardSkipBtn = $('btn-wizard-pular');
+if (wizardInput && wizardDropzone) {
+  wizardInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      handleWizardFile(file);
+    }
+  });
+  wizardDropzone.addEventListener('dragover', e => { e.preventDefault(); wizardDropzone.classList.add('dragover'); });
+  wizardDropzone.addEventListener('dragleave', () => wizardDropzone.classList.remove('dragover'));
+  wizardDropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    wizardDropzone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleWizardFile(e.dataTransfer.files[0]);
+    }
+  });
+}
+if (wizardSkipBtn) {
+  wizardSkipBtn.addEventListener('click', pularPassoWizard);
+}
+
 function resetApp() {
-  STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null };
+  STATE = { vendas:null, anomalias:null, agg:null, totKigi:null, totMeu:null, sourceName:null, csvVendas:null, csvPagamentos:null, stone:null, sicoob:null, stoneFile:null, sicoobFile:null, conciliacao:null, filtrarForaPeriodo:true, stonePulado:false, sicoobPulado:false };
   fileInput.value = '';
   showScreen('upload');
   window.scrollTo({top:0, behavior:'smooth'});
